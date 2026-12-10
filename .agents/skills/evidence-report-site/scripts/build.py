@@ -27,12 +27,12 @@ ASSETS = os.path.join(HERE, "..", "assets")
 E = html.escape
 
 DEFAULT_GROUPS = [
-    {"id": 1, "key": "g_open", "confirmed": True, "color": "#C2410C", "tint": "#FFE9DC", "ink": "#8A2C00", "on": "#FFFFFF"},
-    {"id": 2, "key": "g_live", "confirmed": True, "color": "warn", "tint": "warn_tint", "ink": "warn_ink", "on": "#1F2328"},
-    {"id": 3, "key": "g_gone", "confirmed": True, "color": "accent", "tint": "accent_tint", "ink": "accent_ink", "on": "#FFFFFF"},
-    {"id": 4, "key": "g_reported", "confirmed": False, "color": "accent_mid", "tint": "accent_tint", "ink": "accent_ink", "on": "#1F2328"},
-    {"id": 5, "key": "g_suspect", "confirmed": False, "color": "#6B7689", "tint": "#EEF0F4", "ink": "#3C4453", "on": "#FFFFFF"},
-    {"id": 6, "key": "g_discarded", "confirmed": False, "color": "#B4BCC9", "tint": "#F5F6F8", "ink": "#57606A", "on": "#1F2328"},
+    {"id": 1, "key": "g_open", "confirmed": True, "color": "#C2410C", "tint": "#FFE9DC", "ink": "#8A2C00"},
+    {"id": 2, "key": "g_live", "confirmed": True, "color": "warn", "tint": "warn_tint", "ink": "warn_ink"},
+    {"id": 3, "key": "g_gone", "confirmed": True, "color": "accent", "tint": "accent_tint", "ink": "accent_ink"},
+    {"id": 4, "key": "g_reported", "confirmed": False, "color": "accent_mid", "tint": "accent_tint", "ink": "accent_ink"},
+    {"id": 5, "key": "g_suspect", "confirmed": False, "color": "#6B7689", "tint": "#EEF0F4", "ink": "#3C4453"},
+    {"id": 6, "key": "g_discarded", "confirmed": False, "color": "#B4BCC9", "tint": "#F5F6F8", "ink": "#57606A"},
 ]
 FREE_HOSTING = {"vercel.app": "Vercel", "netlify.app": "Netlify", "pages.dev": "Cloudflare Pages", "web.app": "Firebase",
                 "firebaseapp.com": "Firebase", "onrender.com": "Render", "lovable.app": "Lovable", "fly.dev": "Fly.io",
@@ -156,6 +156,9 @@ def theme(case):
         if contrast(t[k], t["card"]) < 4.5:
             die(f"theme.{k} ({t[k]}) has contrast {contrast(t[k], t['card']):.2f} on the card colour, below 4.5. "
                 "The accent carries white text on buttons and coloured text on the card, so pick a darker one.")
+    for k in ("accent", "warn", "ok"):
+        if contrast(t[k + "_ink"], t[k + "_tint"]) < 4.5:
+            die(f"theme.{k}_ink ({t[k + '_ink']}) has contrast {contrast(t[k + '_ink'], t[k + '_tint']):.2f} on theme.{k}_tint, below 4.5")
     if t["font_css_url"] and not t["font_css_url"].startswith("https://"):
         die("theme.font_css_url must be an https URL")
     return t
@@ -364,16 +367,31 @@ def main():
     if [g["id"] for g in groups] != list(range(1, len(groups) + 1)):
         die("groups must have ids 1..n in order, strongest evidence first")
 
+    def number_on(c, wanted):
+        """Colour of the number drawn on a group colour. A colour written in
+        case.json must reach 4.5 as it is. Otherwise white or the ink is
+        picked, whichever reads better, and a group colour that sits in the
+        middle, where neither reaches 4.5, is darkened until white does."""
+        if wanted:
+            if contrast(c, wanted) < 4.5:
+                die(f"groups: the number colour {wanted} has contrast {contrast(c, wanted):.2f} on {c}, below 4.5")
+            return c, wanted
+        on = max(("#FFFFFF", T["ink"]), key=lambda o: contrast(c, o))
+        while contrast(c, on) < 4.5:
+            c, on = mix(c, "#000000", 0.06), "#FFFFFF"
+        return c, on
+
     def col(v):
-        return T.get(v, v)
-    G = {g["id"]: {"n": g.get("name") or L[g["key"]], "c": col(g["color"]), "t": col(g["tint"]), "i": col(g["ink"]),
-                   "b": col(g["on"]), "conf": bool(g.get("confirmed"))} for g in groups}
-    for gid, g in G.items():
-        for k in ("c", "t", "i", "b"):
-            if not re.match(r"^#[0-9A-Fa-f]{6}$", g[k]):
-                die(f"group {gid}: colours must be #RRGGBB or a theme key, got '{g[k]}'")
-        if contrast(g["c"], g["b"]) < 4.5 or contrast(g["i"], g["t"]) < 4.5:
-            die(f"group {gid}: its number or its label does not reach 4.5 contrast on its own colour")
+        v = T.get(v, v)
+        if not re.match(r"^#[0-9A-Fa-f]{6}$", v):
+            die(f"groups: colours must be #RRGGBB or a theme key, got '{v}'")
+        return v
+    G = {}
+    for g in groups:
+        c, on = number_on(col(g["color"]), col(g["on"]) if g.get("on") else None)
+        G[g["id"]] = {"n": g.get("name") or L[g["key"]], "c": c, "t": col(g["tint"]), "i": col(g["ink"]), "b": on, "conf": bool(g.get("confirmed"))}
+        if contrast(G[g["id"]]["i"], G[g["id"]]["t"]) < 4.5:
+            die(f"group {g['id']}: its label colour does not reach 4.5 contrast on its tint")
     types = case.get("types") or {"unknown": {"name": L["type_unknown"], "desc": ""}}
     types.setdefault("unknown", {"name": L["type_unknown"], "desc": ""})
     origins = case.get("origins") or {"initial": L["orig_initial"], "name": L["orig_name"], "fingerprint": L["orig_fingerprint"], "certificate": L["orig_certificate"]}
@@ -662,7 +680,7 @@ def main():
         "hosting-active": {"t": sub(L["ev_hosting_act_t"]), "items": [{"h": L["ev_hosting_h1"], "p": [sub(L["ev_hosting_p1"])]}, {"h": L["ev_host_by_host"], "table": auto("hosting", {"active": True})}]},
         "registration": {"t": sub(L["ev_reg_t"]), "items": [{"h": L["ev_reg_h1"], "p": [sub(L["ev_reg_p1"])], "cmd": L["ev_reg_cmd"]},
                                                             {"h": L["ev_reg_h2"], "table": auto("registration", {})},
-                                                            {"h": L["ev_reg_h3"], "p": [sub(L["ev_reg_p3"]) + " " + ", ".join(f"{k} {v}" for k, v in sorted(reg_all.items(), key=lambda kv: (-kv[1], kv[0]))) + "."]}]},
+                                                            {"h": L["ev_reg_h3"], "p": [sub(L["ev_reg_p3"]) + " " + (", ".join(f"{k} {v}" for k, v in sorted(reg_all.items(), key=lambda kv: (-kv[1], kv[0]))) or L["no_data"]) + "."]}]},
         "types": {"t": L["ev_types_t"], "items": [{"h": L["ev_types_h1"], "p": [L["ev_types_p1"]]}, {"h": L["ev_types_h2"], "table": auto("types", {"confirmed": True})}]},
         "families": {"t": L["ev_fam_t"], "items": [{"h": L["ev_fam_h1"], "p": [L["ev_fam_p1"]]}, {"h": L["ev_fam_h2"], "table": auto("families", {})}]},
         "discarded": {"t": sub(L["ev_disc_t"]), "items": [{"h": L["ev_disc_h1"], "table": auto("discarded", {})}]},

@@ -63,7 +63,8 @@ t = t.replace("\t200\t\tnginx\t\tPainel do cliente | Acme Pay", "\t200\t\t</scri
 open(p, "w", encoding="utf-8").write(t)
 p = os.path.join(d, "evidence/raw/rdap.tsv")
 t = open(p, encoding="utf-8").read()
-t = t.replace("Registrador A Ltda", "R&D <img src=x onerror=sample()> Ltda")
+# Registrador B has the most domains in the demo, so it is the one {{top.registrar.name}} puts in the heading
+t = t.replace("Registrador B S.A.", "R&D <img src=x onerror=sample()> Ltda")
 open(p, "w", encoding="utf-8").write(t)
 case = load(d)
 case.pop("registrar_short", None)
@@ -81,7 +82,7 @@ else:
         "one script block closes once": script.count("</script>") == 1,
         "no raw <!-- inside the data": "<!--" not in script,
         "no raw img tag from the registrar in the markup": "<img src=x onerror=sample()>" not in html,
-        "registrar escaped in the heading": "R&amp;D &lt;img" in html,
+        "registrar escaped in the heading": "<h2>R&amp;D &lt;img src=x onerror=sample()&gt; Ltda registrou" in html,
         "placeholder-looking text stays text": "@@CFG@@" in script and "@@WHATEVER@@" in script,
     }
     for k, v in checks.items():
@@ -150,5 +151,57 @@ else:
             fails.append(k)
 
 shutil.rmtree(WORK, ignore_errors=True)
+# ---- 4. themes: dark brand colours build, and every group number reaches 4.5 on its colour
+sys.path.insert(0, os.path.dirname(BUILD))
+from build import contrast  # noqa: E402
+
+for theme in ({"accent": "#004D40"}, {"accent": "#122E7D"}, {"accent": "#5B21B6"}, {"accent": "#991B1B"},
+              {"warn": "#DC2626"}, {"warn": "#C2410C"}, {"accent": "#000000"}, {}):
+    d = fresh("theme")
+    case = load(d)
+    case["theme"] = theme
+    save(d, case)
+    code, out = build(d)
+    label = f"theme {theme or 'default'}"
+    if code != 0:
+        print("FAIL " + label + " -> " + out.splitlines()[-1][:110])
+        fails.append(label)
+        continue
+    html = open(os.path.join(d, "report.html"), encoding="utf-8").read()
+    cfg = json.loads(html[html.index("var CFG=") + 8:html.index(";\nvar EVD=")])
+    worst = min(min(contrast(g["c"], g["b"]), contrast(g["i"], g["t"])) for g in cfg["groups"].values())
+    ok = worst >= 4.5
+    print(("ok   " if ok else "FAIL ") + label + f" -> lowest group contrast {worst:.2f}")
+    if not ok:
+        fails.append(label)
+
+
+def low_number(c, d):
+    c["groups"] = [{"id": 1, "name": "g", "confirmed": True, "color": "#8899AA", "tint": "#F5F6F8", "ink": "#3C4453", "on": "#FFFFFF"}]
+    for h in c["hosts"]:
+        h["group"] = 1
+        h.setdefault("proof", "x")
+
+
+expect_refused("group number colour written in the case and too faint", low_number, "below 4.5")
+
+# ---- 5. no registrar known at all: the sentence still reads
+d = fresh("noreg")
+p = os.path.join(d, "evidence/raw/rdap.tsv")
+rows = open(p, encoding="utf-8").read().split("\n")
+rows = [r if r.startswith("#") or r.startswith("domain") or not r else "\t".join(c if i != 2 else "" for i, c in enumerate(r.split("\t"))) for r in rows]
+open(p, "w", encoding="utf-8").write("\n".join(rows))
+case = load(d)
+case["sections"] = [s for s in case["sections"] if s["type"] != "infra"]
+case["sections"][0]["messages"][0]["evidence"] = "registration"
+case.pop("asserts", None)
+save(d, case)
+code, out = build(d)
+html = open(os.path.join(d, "report.html"), encoding="utf-8").read() if code == 0 else ""
+ok = code == 0 and "Por registrador: sem dado." in html and "Por registrador: ." not in html
+print(("ok   " if ok else "FAIL ") + "no registrar known -> " + out.splitlines()[-1][:100])
+if not ok:
+    fails.append("no registrar known")
+
 print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)

@@ -22,7 +22,7 @@ Figures (`figure.file`, `theme.logo`) are inline SVG. The build refuses `script`
 | `families` | no | `{key: {name, desc, common}}`. `common` is the trait the hosts share |
 | `origins` | no | `{key: label}`. Default keys: `initial`, `name`, `fingerprint`, `certificate` |
 | `origin_base` | no | The origin that is not a proactive search. Default `initial` |
-| `groups` | no | Replaces the six default groups. Ids `1..n`, strongest first, each with `name`, `confirmed`, `color`, `tint`, `ink`, `on` |
+| `groups` | no | Replaces the six default groups. Ids `1..n`, strongest first, each with `name`, `confirmed`, `color`, `tint`, `ink` and optionally `on`, the colour of the number drawn on `color`. Without `on` the build picks white or the ink, and darkens a mid-tone `color` until the number reaches 4.5:1 |
 | `discarded` | no | List of `{host, via, seen, why}` |
 | `evidence` | no | Extra evidence windows, below |
 | `asserts` | no | `{token: expected value}`. The build stops when the data disagrees |
