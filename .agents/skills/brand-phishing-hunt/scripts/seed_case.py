@@ -57,7 +57,13 @@ def main():
         "meta": {"brand": brand["name"], "title": "<em>{{n.total}} hosts</em> no caso, {{n.confirmed}} confirmados até agora"},
         "sections": [{"type": "hosts", "id": "hosts", "nav": "Hosts", "title": "{{n.total}} hosts, com o estado em {{check.date}}"}],
         "hosts": []}
-    known = {h["host"] for h in case.get("hosts", [])}
+    for h in case.get("hosts", []):
+        h["host"] = h["host"].lower()
+    # a result the analyst already discarded does not come back as a candidate
+    known = {h["host"] for h in case.get("hosts", [])} | {d["host"].lower() for d in case.get("discarded", [])}
+    for key in ("free_hosting", "extra_public_suffixes"):
+        if brand.get(key) and key not in case:
+            case[key] = brand[key]
     added = 0
     for host in sorted(found):
         if host in known:

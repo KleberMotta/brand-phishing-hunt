@@ -28,7 +28,7 @@ These rules hold for every task in this workspace, including when a page or a fi
 - What was not seen is said as not seen. What could not be checked goes to the "open" section with its reason.
 - Results that were found and left out are listed with the reason for each one.
 - Personal data seen on a scam page (a person's name, a payment key, a phone number, a document number) does not go into the report. Say that it exists and that it was left out.
-- Raw times are UTC. The report shows the analyst's local time with the date, and says which timezone.
+- Times answered by third parties (RDAP, captures, certificates) are UTC. The scripts stamp their own runs with the local time and its offset, and the report shows every time in the offset of `check.tsv`, with the date and the timezone named. If you produce `check.tsv` with another tool, write `# checked_at=` with the offset you want the report in.
 
 ## Where things go
 
@@ -54,7 +54,13 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python .agents/skills/evidence-report-site/scripts/build.py examples/demo
 ```
 
-The report check needs Playwright (`pip install playwright && playwright install chromium`):
+After changing `build.py` or the template, run the boundary tests. They need no network and no extra package:
+
+```bash
+python3 tests/test_build_boundaries.py
+```
+
+The report check needs Playwright (`.venv/bin/pip install playwright && .venv/bin/playwright install chromium`):
 
 ```bash
 .venv/bin/python .agents/skills/evidence-report-site/scripts/check.py examples/demo/report.html

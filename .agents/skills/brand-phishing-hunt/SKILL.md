@@ -24,7 +24,7 @@ Run the three searches. They are independent, and each one sees what the others 
 ```bash
 .venv/bin/python S/permute.py --brand brand.json --out RAW
 .venv/bin/python S/resolve.py --names RAW/names-domains.txt --out RAW/dns-domains.tsv
-.venv/bin/python S/probe.py --hosts RAW/names-freehost.txt --out RAW/probe-freehost.tsv
+.venv/bin/python S/probe.py --hosts RAW/names-freehost.txt --out RAW/probe-freehost.tsv --brand brand.json
 ```
 
 Name variation. `permute.py` uses dnstwist to build typos and brand-plus-word names over the TLDs you listed, and builds the same combinations under free-hosting suffixes. Domains are judged by DNS. Free-hosting names are judged by one page request, because those suffixes answer DNS for any name. This search does not depend on anyone having reported the site.
@@ -45,8 +45,8 @@ Certificate logs. crt.sh is slow and often fails. The summary file records how m
 
 ```bash
 .venv/bin/python S/seed_case.py --brand brand.json --case cases/<case>
-.venv/bin/python S/probe.py --hosts cases/<case>/hosts.txt --out RAW/check.tsv
-.venv/bin/python S/rdap.py --hosts cases/<case>/hosts.txt --out RAW/rdap.tsv
+.venv/bin/python S/probe.py --hosts cases/<case>/hosts.txt --out RAW/check.tsv --brand brand.json
+.venv/bin/python S/rdap.py --hosts cases/<case>/hosts.txt --out RAW/rdap.tsv --brand brand.json
 ```
 
 `seed_case.py` writes `hosts.txt` and adds every new candidate to `case.json` in group 5, with empty judgement fields. Hosts the analyst already knows (from complaints, tickets, earlier cases) are added to `case.json` by hand with origin `initial`, then the check runs for all of them.
@@ -68,7 +68,7 @@ This step decides the quality of the result. For each host, in this order:
    - `hosting` and `hosting_basis`: leave empty when the address suffix or the `server` header already says it. Fill both when the hosting comes from somewhere else.
    - `family`: set it when two or more hosts share a title, a layout, a path or a backend, and write in the family what they share.
    - `last_evidence`, `evidence` (links to third-party captures and public reports), `shots`.
-4. A result that is not about the brand, belongs to the brand, targets another country or is a parked name leaves `case.json` and goes to `discarded`, with how it appeared and why it is out.
+4. A result that is not about the brand, belongs to the brand, targets another country or is a parked name leaves `hosts` and goes to `discarded` in `case.json`, with how it appeared and why it is out. `seed_case.py` does not bring a discarded host back.
 
 | Group | Meaning | Counts as confirmed |
 |---|---|---|

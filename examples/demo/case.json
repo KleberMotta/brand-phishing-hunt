@@ -142,7 +142,7 @@
   {"type": "active", "id": "ativos", "nav": "Ativos em {{check.day}}",
    "evidence": [{"key": "state-on", "label": "Evidência do estado"}, {"key": "hosting-active", "label": "Evidência da hospedagem"}],
    "title": "{{n.active}} hosts ativos, e {{n.active_free}} deles estão em subdomínios gratuitos",
-   "sub": "São os {{n.confirmed_on}} confirmados que respondem e 1 relatado. Ao todo, {{n.on}} dos {{n.total}} hosts devolvem alguma página em {{check.date}}."},
+   "sub": "São os {{n.confirmed_on}} confirmados que respondem e {{n.active_other}} relatado. Ao todo, {{n.on}} dos {{n.total}} hosts devolvem alguma página em {{check.date}}."},
   {"type": "families", "id": "familias", "nav": "Famílias", "evidence": "families",
    "title": "Os sites se repetem em famílias, e a maior tem {{n.family_max}} endereços",
    "sub": "Família é um grupo de hosts com nome, layout, caminho ou hospedagem iguais. É uma leitura dos dados, sem prova de que cada família tem um único operador."},
@@ -189,14 +189,14 @@
  "evidence": {
   "proativa": {"title": "Como a busca proativa foi feita", "items": [
    {"h": "Variação de nome", "p": ["{{search.names_domains}} nomes de domínio e {{search.names_freehost}} nomes em hospedagem gratuita foram gerados a partir das palavras configuradas. No DNS público, {{search.dns_address}} domínios têm endereço, {{search.dns_no_address}} existe sem endereço, {{search.dns_servfail}} deu falha do servidor e {{search.dns_nxdomain}} não existem. Dos {{search.free_total}} nomes em hospedagem gratuita, {{search.free_page}} devolveram página e {{search.free_not_found}} devolveram \"não encontrado\"."],
-    "cmd": "python3 .agents/skills/brand-phishing-hunt/scripts/permute.py --brand brand.json --out cases/<caso>/evidence/raw\npython3 .agents/skills/brand-phishing-hunt/scripts/resolve.py --names cases/<caso>/evidence/raw/names-domains.txt --out cases/<caso>/evidence/raw/dns-domains.tsv\npython3 .agents/skills/brand-phishing-hunt/scripts/probe.py --hosts cases/<caso>/evidence/raw/names-freehost.txt --out cases/<caso>/evidence/raw/probe-freehost.tsv",
+    "cmd": ".venv/bin/python .agents/skills/brand-phishing-hunt/scripts/permute.py --brand brand.json --out cases/<caso>/evidence/raw\n.venv/bin/python .agents/skills/brand-phishing-hunt/scripts/resolve.py --names cases/<caso>/evidence/raw/names-domains.txt --out cases/<caso>/evidence/raw/dns-domains.tsv\n.venv/bin/python .agents/skills/brand-phishing-hunt/scripts/probe.py --hosts cases/<caso>/evidence/raw/names-freehost.txt --out cases/<caso>/evidence/raw/probe-freehost.tsv",
     "auto": "list", "filter": {"origin": "name"}},
    {"h": "Impressão digital", "p": ["Buscas por título de página e por caminho, sem depender do nome do domínio."], "auto": "queries"},
    {"h": "Certificado emitido", "p": ["{{search.crt_patterns}} padrões de nome foram enviados ao registro público de certificados. {{search.crt_answered}} respondeu, com {{search.crt_names}} nomes. O certificado mais recente devolvido é de {{search.crt_newest}}."], "auto": "list", "filter": {"origin": "certificate"}}
   ]},
   "fluxo": {"title": "De onde vem cada passo do fluxo", "items": [
    {"h": "Passos 01 a 03", "p": ["Descritos nos dois relatos públicos da lista."], "src": [["https://relatos.example/caso/1042", "Abrir o relato 1042"], ["https://relatos.example/caso/0977", "Abrir o relato 0977"]]},
-   {"h": "Passo 04", "p": ["Páginas abertas no navegador em 19/08/2026."], "shots_of": ["acmepay-saque.hostgratis.example", "acmepay-login.hostgratis.example"]}
+   {"h": "Passo 04", "p": ["Páginas abertas no navegador em {{check.date}}."], "shots_of": ["acmepay-saque.hostgratis.example", "acmepay-login.hostgratis.example"]}
   ]},
   "d-nome": {"title": "Hosts que seguem os padrões de nome", "items": [
    {"h": "Confirmados achados por nome ou por impressão digital", "auto": "list", "filter": {"confirmed": true, "new": true}}

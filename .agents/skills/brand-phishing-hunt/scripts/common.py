@@ -1,6 +1,7 @@
 """Shared helpers for the hunt scripts. Standard library only."""
 import json
 import os
+import re
 import ssl
 import sys
 import time
@@ -21,7 +22,8 @@ FREE_HOSTING = [
     "workers.dev", "glitch.me", "replit.app", "herokuapp.com",
 ]
 # Two-label public suffixes that matter for finding the registrable domain.
-# Extend through brand.json ("extra_public_suffixes") when a case needs more.
+# brand.json can add more ("extra_public_suffixes"), and more free-hosting
+# suffixes ("free_hosting"). Scripts that take --brand pass both on.
 TWO_LABEL_SUFFIXES = {
     "com.br", "net.br", "org.br", "app.br", "ia.br", "co.uk", "org.uk",
     "com.ar", "com.mx", "com.co", "com.pt", "co.in", "com.au", "co.za",
@@ -47,15 +49,23 @@ def free_suffix(host, extra=()):
     return ""
 
 
-def registrable(host, extra_suffixes=()):
+def registrable(host, extra_suffixes=(), extra_free=()):
     """Registrable domain of a host, or '' for a free-hosting subdomain."""
     host = host.lower().strip(".")
-    if free_suffix(host):
+    if free_suffix(host, extra_free):
         return ""
     labels = host.split(".")
     two = ".".join(labels[-2:])
     n = 3 if two in TWO_LABEL_SUFFIXES or two in set(extra_suffixes) else 2
     return ".".join(labels[-n:]) if len(labels) >= n else host
+
+
+def suffixes_of(brand_path):
+    """(extra public suffixes, extra free-hosting suffixes) from brand.json, or two empty lists."""
+    if not brand_path:
+        return [], []
+    brand = load_brand(brand_path)
+    return brand.get("extra_public_suffixes", []), brand.get("free_hosting", [])
 
 
 def is_official(host, brand):
@@ -116,7 +126,8 @@ def write_tsv(path, header, rows, meta=None):
             f.write(f"# {k}={v}\n")
         f.write("\t".join(header) + "\n")
         for r in rows:
-            f.write("\t".join(str(c).replace("\t", " ").replace("\n", " ") for c in r) + "\n")
+            # a stray \r or \n inside a page title would split the record on the next read
+            f.write("\t".join(re.sub(r"[\t\r\n]+", " ", str(c)) for c in r) + "\n")
 
 
 def read_tsv(path):

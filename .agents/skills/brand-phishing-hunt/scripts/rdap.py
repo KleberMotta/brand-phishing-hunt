@@ -7,12 +7,12 @@ the fallback for a TLD that is not in the list. Free-hosting subdomains are
 skipped: they have no registration of their own. Times are kept in UTC, as
 answered.
 
-Usage: rdap.py --hosts hosts.txt --out rdap.tsv
+Usage: rdap.py --hosts hosts.txt --out rdap.tsv [--brand brand.json]
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 
-from common import http_json, now_local, read_lines, registrable, write_tsv
+from common import http_json, now_local, read_lines, registrable, suffixes_of, write_tsv
 
 BOOTSTRAP = "https://data.iana.org/rdap/dns.json"
 
@@ -47,8 +47,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hosts", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--brand", help="brand.json, for its extra public suffixes and free-hosting suffixes")
     a = ap.parse_args()
-    domains = sorted({registrable(h) for h in read_lines(a.hosts)} - {""})
+    extra_suffixes, extra_free = suffixes_of(a.brand)
+    domains = sorted({registrable(h, extra_suffixes, extra_free) for h in read_lines(a.hosts)} - {""})
     started = now_local()
     # Some registries answer slowly or not at all. Four lookups at a time keep
     # one slow registry from holding the rest.

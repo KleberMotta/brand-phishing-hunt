@@ -10,7 +10,6 @@
  "orig_name": "Busca proativa: variação de nome",
  "orig_fingerprint": "Busca proativa: impressão digital no urlscan",
  "orig_certificate": "Busca proativa: certificado emitido",
-
  "st_on": "Responde",
  "st_down": "Desativado na plataforma",
  "st_off": "Fora do ar",
@@ -47,26 +46,98 @@
  "search_ph": "Buscar host ou termo",
  "close_detail": "Fechar detalhe",
  "close_evidence": "Fechar evidência",
-
- "cols_check": ["Host", "Classificação", "DNS público", "HTTP", "Redireciona para", "Servidor", "Erro da plataforma", "Título devolvido"],
- "cols_hosting": ["Host", "Hospedagem", "Base da identificação", "Registrador"],
- "cols_registration": ["Host", "Domínio consultado", "Registrado em", "Registrador", "Servidores de nome"],
- "cols_proof": ["Host", "Prova", "O que foi visto", "Onde ver"],
- "cols_types": ["Host", "Tipo", "O que foi visto"],
- "cols_list": ["Host", "Evidência", "Classificação", "O que foi visto"],
- "cols_titles": ["Host", "Título no urlscan", "Data do scan", "Scan"],
- "cols_families": ["Família", "O que os hosts têm em comum", "Hosts", "Respondem"],
- "cols_sources": ["Fonte da última evidência", "Hosts"],
- "cols_queries": ["Busca", "Consulta enviada", "Resultados devolvidos", "Resultados existentes"],
- "cols_discarded": ["Endereço", "Como apareceu", "O que foi registrado", "Por que ficou fora"],
- "cols_highlight": ["Host", "O que mostrava", "Tipo de golpe", "Hospedagem"],
- "cols_active": ["Host", "Evidência", "O que foi visto", "Hospedagem", "Registrador", "Registrado em"],
-
+ "cols_check": [
+  "Host",
+  "Classificação",
+  "DNS público",
+  "HTTP",
+  "Redireciona para",
+  "Servidor",
+  "Erro da plataforma",
+  "Título devolvido"
+ ],
+ "cols_hosting": [
+  "Host",
+  "Hospedagem",
+  "Base da identificação",
+  "Registrador"
+ ],
+ "cols_registration": [
+  "Domínio",
+  "Hosts da lista",
+  "Registrado em",
+  "Registrador",
+  "Servidores de nome"
+ ],
+ "cols_proof": [
+  "Host",
+  "Prova",
+  "O que foi visto",
+  "Onde ver"
+ ],
+ "cols_types": [
+  "Host",
+  "Tipo",
+  "O que foi visto"
+ ],
+ "cols_list": [
+  "Host",
+  "Evidência",
+  "Classificação",
+  "O que foi visto"
+ ],
+ "cols_titles": [
+  "Host",
+  "Título no urlscan",
+  "Data do scan",
+  "Scan"
+ ],
+ "cols_families": [
+  "Família",
+  "O que os hosts têm em comum",
+  "Hosts",
+  "Respondem"
+ ],
+ "cols_sources": [
+  "Fonte da última evidência",
+  "Hosts"
+ ],
+ "cols_queries": [
+  "Busca",
+  "Consulta enviada",
+  "Resultados devolvidos",
+  "Resultados existentes"
+ ],
+ "cols_discarded": [
+  "Endereço",
+  "Como apareceu",
+  "O que foi registrado",
+  "Por que ficou fora"
+ ],
+ "cols_highlight": [
+  "Host",
+  "O que mostrava",
+  "Tipo de golpe",
+  "Hospedagem"
+ ],
+ "cols_active": [
+  "Host",
+  "Evidência",
+  "O que foi visto",
+  "Hospedagem",
+  "Registrador",
+  "Registrado em"
+ ],
  "ev_how_check_h": "Como foi medido",
  "ev_how_check_p": "Para cada host, uma consulta de DNS em resolvedor público e um único pedido HTTPS da página inicial, em {{check.date}}, {{check.time}} ({{check.tz}}). A tabela traz o código, o servidor e o título devolvidos. Redirecionamentos são registrados, não seguidos.",
- "ev_how_check_cmd": "python3 .agents/skills/brand-phishing-hunt/scripts/probe.py --hosts cases/<caso>/hosts.txt --out cases/<caso>/evidence/raw/check.tsv",
+ "ev_how_check_cmd": ".venv/bin/python .agents/skills/brand-phishing-hunt/scripts/probe.py --hosts cases/<caso>/hosts.txt --out cases/<caso>/evidence/raw/check.tsv",
  "ev_how_class_h": "Como cada resposta foi classificada",
- "ev_how_class_ul": ["Responde: o servidor devolve uma página ou um redirecionamento.", "Desativado na plataforma: erro da hospedagem que indica publicação removida ou bloqueada, ou DNS suspenso no registrador.", "Fora do ar: sem endereço no DNS público ou conexão que falha.", "Não checado: a consulta de DNS não completou."],
+ "ev_how_class_ul": [
+  "Responde: o servidor devolve uma página ou um redirecionamento.",
+  "Desativado na plataforma: erro da hospedagem que indica publicação removida ou bloqueada, ou DNS suspenso no registrador.",
+  "Fora do ar: sem endereço no DNS público ou conexão que falha.",
+  "Não checado: a consulta de DNS falhou ou não deu resposta sobre o nome."
+ ],
  "ev_raw_h": "Resposta bruta de cada host",
  "ev_base_t": "Como a lista dos {{n.total}} hosts foi montada",
  "ev_base_h1": "Critério de entrada",
@@ -87,8 +158,8 @@
  "ev_host_by_host": "Host a host",
  "ev_reg_t": "Registro dos {{n.dated}} domínios com data conhecida",
  "ev_reg_h1": "Como foi obtido",
- "ev_reg_p1": "Consulta pública de registro de domínio (RDAP). O horário original é UTC e foi convertido para {{check.tz}}. Subdomínios gratuitos e domínios sem resposta na consulta ficam sem data.",
- "ev_reg_cmd": "python3 .agents/skills/brand-phishing-hunt/scripts/rdap.py --hosts cases/<caso>/hosts.txt --out cases/<caso>/evidence/raw/rdap.tsv",
+ "ev_reg_p1": "Consulta pública de registro de domínio (RDAP). O horário original é UTC e foi convertido para {{check.tz}}. Subdomínios gratuitos e domínios sem resposta na consulta ficam sem data. Hosts do mesmo domínio contam como um registro.",
+ "ev_reg_cmd": ".venv/bin/python .agents/skills/brand-phishing-hunt/scripts/rdap.py --hosts cases/<caso>/hosts.txt --out cases/<caso>/evidence/raw/rdap.tsv",
  "ev_reg_h2": "Resposta de cada domínio",
  "ev_reg_h3": "Contas",
  "ev_reg_p3": "{{n.recent}} dos {{n.dated}} foram registrados a partir de {{recent.since}}. Por registrador:",
@@ -103,7 +174,6 @@
  "ev_disc_t": "Os {{n.discarded}} endereços que a busca trouxe e ficaram fora da lista",
  "ev_disc_h1": "Endereço a endereço",
  "ev_opened_t": "As {{n.opened}} páginas abertas no navegador",
-
  "discarded_summary": "O que a busca achou e ficou fora da lista",
  "discarded_small": "{{n.discarded}} endereços, com o motivo de cada um",
  "types_title": "O que cada um dos {{n.confirmed}} sites confirmados mostrou",
@@ -130,9 +200,9 @@
  "hosting_fig": "Onde os {{n.confirmed}} confirmados estavam hospedados",
  "hosting_desc": "Barras com a quantidade de hosts confirmados por plataforma de hospedagem.",
  "hosting_caption": "Base: {{n.confirmed}} hosts confirmados. A base de cada identificação está na evidência.",
- "registrar_fig": "Quem registrou os {{n.dated}} domínios com data conhecida",
+ "registrar_fig": "Quem registrou os {{n.registrar_known}} domínios com registrador conhecido",
  "registrar_desc": "Barras com a quantidade de domínios por registrador.",
- "registrar_caption": "Base: {{n.dated}} domínios com consulta pública de registro (RDAP).",
+ "registrar_caption": "Base: {{n.registrar_known}} dos {{n.dated}} domínios com data de registro trazem o registrador na consulta pública (RDAP).",
  "other_one_each": "Outros (1 host cada)",
  "th_host": "Host",
  "th_evidence": "Evidência",
@@ -145,7 +215,6 @@
  "th_observe": "O que observar",
  "empty": "Nenhum host com esses filtros.",
  "clear_filters": "Limpar filtros",
-
  "js_only_on": "Só os que respondem",
  "js_type_all": "Tipo de golpe: todos",
  "js_type_aria": "Tipo de golpe",
@@ -211,5 +280,7 @@
  "js_view_top": "Vista de cima",
  "js_view_tilt": "Vista inclinada",
  "js_tip_state": "{st} em {{check.day}}.",
- "js_tip_unknown": "Hospedagem não identificada"
+ "js_tip_unknown": "Hospedagem não identificada",
+ "lookup_failed": "consulta falhou",
+ "js_lookup_failed": "consulta falhou"
 }

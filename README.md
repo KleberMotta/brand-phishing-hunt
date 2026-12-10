@@ -77,6 +77,7 @@ brand.example.json                 modelo da configuração da marca
   evidence-report-site/            o relatório: instruções, template, montagem e teste
   antislop/                        skill de terceiros com as regras de interface e de texto
 examples/demo/                     caso sintético, com o relatório já montado
+tests/                             testes das proteções da montagem (texto não confiável, links, contagens)
 cases/                             seus casos, fora do git
 ```
 

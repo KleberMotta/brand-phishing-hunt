@@ -63,7 +63,8 @@ def main():
             labels.add(f"{kw}{sep}{w}")
             labels.add(f"{w}{sep}{kw}")
         for label, suffix in itertools.product(sorted(labels), suffixes):
-            free.add(f"{label}.{suffix}")
+            if not is_official(f"{label}.{suffix}", brand):
+                free.add(f"{label}.{suffix}")
 
     os.makedirs(a.out, exist_ok=True)
     for fn, names in (("names-domains.txt", domains), ("names-freehost.txt", free)):

@@ -2,7 +2,7 @@
 # resolver=cloudflare-dns.com (DNS over HTTPS)
 # names=12
 name	status	a_records
-acmepay.com	NXDOMAIN	
+acmepay.test	NXDOMAIN	
 acmepaybrasil.example	NOERROR	203.0.113.42
 acme-pay.example	NXDOMAIN	
 acmepay-secure.example	NXDOMAIN	

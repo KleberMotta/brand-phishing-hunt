@@ -24,7 +24,8 @@ For lists above a few thousand names, [dnsx](https://github.com/projectdiscovery
 | `tlds` | TLDs to combine with the keywords. The first one also receives the typo variations |
 | `homoglyphs` | `true` adds lookalike-character names. It multiplies the list by ten or more |
 | `fuzzers` | Optional list of dnstwist fuzzers, to replace the default set |
-| `free_hosting` | Optional list of suffixes, to replace the built-in one |
+| `free_hosting` | Optional list of free-hosting suffixes. `permute.py` uses it in place of the built-in list. `probe.py`, `rdap.py` and the report add it to the built-in list when deciding whether a host has a registration of its own |
+| `extra_public_suffixes` | Two-label suffixes to treat as a public suffix when finding the registrable domain, such as `co.jp` |
 | `title_keywords` | Words to search in page titles. Defaults to `keywords` |
 | `fingerprints.titles` | Exact page titles seen in fake pages |
 | `fingerprints.paths` | URL paths where the kits keep the scam page |
@@ -55,7 +56,7 @@ Everything under `evidence/raw/` is written by a script and read by `build.py`. 
 | Raw answer | State |
 |---|---|
 | Name servers of a suspended domain | Deactivated |
-| DNS lookup did not complete | Not checked |
+| DNS lookup failed or gave no answer about the name (timeout, SERVFAIL, REFUSED) | Not checked |
 | No address in public DNS | Offline |
 | Has an address, the HTTPS request fails | Offline |
 | A 52x error from the network in front of the site | Offline |

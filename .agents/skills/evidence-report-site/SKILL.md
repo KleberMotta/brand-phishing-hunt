@@ -55,11 +55,11 @@ Input: a case folder produced by the `brand-phishing-hunt` skill (`case.json`, `
 
 ## Rules of the page
 
-- Theme: set `theme.accent`, `theme.warn` and `theme.ok` in `case.json` to the brand's colours. Inks and tints are derived, and the build fails if a text colour falls below 4.5:1 contrast. The default is a neutral blue. Fonts default to the system stack. Set `theme.font_css_url` and `theme.font_family` to load a web font.
+- Theme: set `theme.accent`, `theme.warn` and `theme.ok` in `case.json` to the brand's colours. Inks and tints are derived. The build fails if the accent or a derived text colour falls below 4.5:1 on the card: the accent carries white text on buttons, so a bright brand colour needs its darker shade here. The default is a neutral blue. Fonts default to the system stack. Set `theme.font_css_url` and `theme.font_family` to load a web font.
 - Logo: `theme.logo` takes the path of an SVG file the analyst provides. Without it the rail shows only the title. Do not draw a logo.
 - Do not edit the built `report.html`. Change `case.json` or, for something every report needs, `assets/template.html` and `assets/labels.<lang>.json`.
 - The template follows the `antislop` rules (third-party skill by Miqdad Badjuber, copied in `.agents/skills/antislop`, see its `NOTICE.md`). Load that skill before changing the template or the labels, and keep to it: no uppercase tracking labels, no coloured side stripes, no entrance animation, tables and lists instead of walls of identical cards, native buttons in table rows, visible labels on inputs.
-- Accessibility is part of done: one `h1`, landmarks, focus visible, the drawer and the windows close with Escape, colour is never the only signal (groups carry a number, states carry a word), touch targets of 44px on coarse pointers, and reduced motion stops the radar spin.
+- Accessibility is part of done: one `h1`, landmarks, focus visible, the drawer keeps Tab inside and closes with Escape like the windows, filters keep the keyboard focus when they change, rail items keep their names when the rail shrinks to dots, colour is never the only signal (groups carry a number, states carry a word), touch targets of 44px on coarse pointers, and reduced motion stops the radar spin.
 - The page must work from `file://` with the network off. The only external resource is Three.js for the 3D radar, loaded with an integrity hash and a second CDN as fallback.
 
 ## Before handing over

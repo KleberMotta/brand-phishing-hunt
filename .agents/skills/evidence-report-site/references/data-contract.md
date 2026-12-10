@@ -2,13 +2,17 @@
 
 `build.py <case dir>` reads `case.json` and the files under `evidence/raw/`, and writes `report.html` and `hosts.csv`. Raw file formats are in the `brand-phishing-hunt` skill (`references/method.md`). `check.tsv` is required. `rdap.tsv`, `urlscan-hosts.tsv` and the search summaries are used when present.
 
-Text fields of `case.json` are inline HTML: `<em>`, `<b>`, `<code>`, `<a href="#section">` and `<span class="host">` are fine, and a literal `&` or `<` must be written as an entity. Values that come from hosts (names, titles, headers) are escaped by the build.
+Text fields of `case.json` are inline HTML, limited to a short list of tags (`em`, `b`, `strong`, `i`, `code`, `span`, `a`, `br`, `p`, lists, `small`, `sub`, `sup`, `div`, table tags, `h3`, `h4`, `dl`, `abbr`, `kbd`) and attributes (`class`, `href`, `title`, `colspan`, `rowspan`, `lang`, `target`, `rel`). The build stops on anything else, including `style` and every `on...` attribute. A literal `&` or `<` must be written as an entity. Values that come from hosts and third parties (names, titles, headers, registrars) are escaped by the build, also when they arrive through a token.
+
+Links: every `href` and every URL in `evidence`, `src`, `sources` and table cells must be `http` or `https`, or a `#section` link where the page links to itself. A URL whose host is a host of the case, or sits under the same registrable domain, stops the build: suspect addresses are text.
+
+Figures (`figure.file`, `theme.logo`) are inline SVG. The build refuses `script`, `style`, `foreignObject`, `a`, animation elements, `on...` attributes and any `href` that leaves the file.
 
 ## Top-level keys
 
 | Key | Required | Content |
 |---|---|---|
-| `meta` | yes | `brand`, `lang` (default `pt-BR`), `title` (the `h1`, wrap the key numbers in `<em>`), `kicker`, `lead`, `nav_title`, `nav_sub`, `page_title`, `footer`, `tz_label`, `scan_result_url` (pattern with `{id}`), `forbid_chars` |
+| `meta` | yes | `brand`, `lang` (default `pt-BR`), `title` (the `h1`, wrap the key numbers in `<em>`), `kicker`, `lead`, `nav_title`, `nav_sub`, `page_title`, `footer`, `scan_result_url` (pattern with `{id}`), `forbid_chars` |
 | `hosts` | yes | One object per host, below |
 | `sections` | yes | Ordered list, below. One section of type `hosts` is required |
 | `kpis` | no | Up to four: `value`, `label`, `detail`, `tone` (`p` accent, `o` warning, `g` ok), `evidence` |
@@ -22,8 +26,9 @@ Text fields of `case.json` are inline HTML: `<em>`, `<b>`, `<code>`, `<a href="#
 | `discarded` | no | List of `{host, via, seen, why}` |
 | `evidence` | no | Extra evidence windows, below |
 | `asserts` | no | `{token: expected value}`. The build stops when the data disagrees |
-| `theme` | no | `accent`, `warn`, `ok`, `font_css_url`, `font_family`, `mono_family`, `logo` |
+| `theme` | no | `accent`, `warn`, `ok` as `#RRGGBB`, `font_css_url` (https), `font_family`, `mono_family`, `logo` |
 | `free_hosting` | no | Extra free-hosting suffixes for this case |
+| `extra_public_suffixes` | no | Two-label suffixes to treat as a public suffix, such as `co.jp` |
 | `registrar_short` | no | `{name in RDAP: short name}` for tables and charts |
 | `recent_days` | no | Window of "recently registered". Default 90 |
 | `labels` | no | Overrides for strings of `assets/labels.<lang>.json` |
@@ -99,14 +104,16 @@ Use as `{{token}}` in any text field.
 | Token | Value |
 |---|---|
 | `n.total`, `n.confirmed`, `n.on` | Hosts, confirmed hosts, hosts that answer |
-| `n.confirmed_on`, `n.confirmed_off`, `n.confirmed_down`, `n.confirmed_no_address` | Confirmed hosts by state |
-| `n.active`, `n.active_free` | Rows of the active table, and how many are free-hosting subdomains |
+| `n.confirmed_on`, `n.confirmed_down`, `n.confirmed_no_address`, `n.confirmed_nc` | Confirmed hosts by state: answers, deactivated, offline, not checked |
+| `n.confirmed_off` | Deactivated plus offline. Not-checked hosts are not in it |
+| `n.active`, `n.active_free`, `n.active_other` | Rows of the active table, how many are free-hosting subdomains, and how many are not confirmed |
 | `n.highlight`, `n.opened`, `n.discarded` | Highlighted hosts, pages opened in the browser, discarded results |
 | `n.initial`, `n.new`, `n.new_confirmed` | Hosts of the base origin, of the proactive searches, and the confirmed among those |
 | `n.group.<id>`, `n.on.group.<id>` | Hosts per group, and those that answer |
 | `n.type.<key>` | Confirmed hosts per type |
 | `n.origin.<key>`, `n.family.<key>`, `n.families`, `n.family_max` | Per origin, per family, families, size of the largest |
-| `n.dated`, `n.recent`, `recent.days`, `recent.since` | Domains with a registration date, and those inside the recent window |
+| `n.dated`, `n.recent`, `recent.days`, `recent.since` | Registrable domains with a registration date, and those inside the recent window. Two hosts under one domain count once |
+| `n.registrar_known` | Domains whose registration answer names the registrar |
 | `top.hosting.name`, `top.hosting.n`, `top.registrar.name`, `top.registrar.n` | Most common hosting among confirmed hosts, most common registrar |
 | `check.date`, `check.day`, `check.time`, `check.tz` | When `check.tsv` was produced, in its own timezone |
 | `search.names_domains`, `search.names_freehost` | Names generated |

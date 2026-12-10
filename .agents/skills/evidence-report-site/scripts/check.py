@@ -3,8 +3,9 @@
 
 Checks: no console error, no horizontal scroll at four widths, every evidence
 window and every host drawer renders without "undefined" or an empty table,
-filters and search change the table, every nav item has a section, and the
-page still works with the network blocked (the radar falls back to 2D).
+filters and search agree with the data and keep the keyboard focus, every nav
+item has a section and a name, and the page still works with the network
+blocked (the radar falls back to 2D).
 
 Needs Playwright: pip install playwright && playwright install chromium
 Usage: check.py <report.html> [--shots dir]
@@ -81,23 +82,33 @@ def main():
                 if page.evaluate("document.getElementById('drawer').classList.contains('show')"):
                     bad("Escape does not close the drawer")
                 print(f"{len(hosts)} drawers opened")
-                # filters and search
+                # filters and search, compared with what the data says
                 total = page.evaluate("document.querySelectorAll('#tb tbody tr').length")
-                page.click('[data-filters="table"] [data-f="on"]')
+                want_on = page.evaluate("window.__report.data.filter(d=>d.st==='on').length")
+                page.focus('[data-filters="table"] [data-f="on"]')
+                page.keyboard.press("Enter")
                 on = page.evaluate("document.querySelectorAll('#tb tbody tr').length")
+                kept = page.evaluate("document.activeElement && document.activeElement.getAttribute('data-f')")
                 page.click('[data-filters="table"] [data-f="clear"]')
                 page.fill("#railq", hosts[0])
-                one = page.evaluate("document.querySelectorAll('#tb tbody tr').length")
+                found = page.evaluate("[...document.querySelectorAll('#tb tbody tr')].map(r=>r.getAttribute('data-open'))")
                 page.fill("#railq", "")
-                if not (0 < on < total and one == 1):
-                    bad(f"filters: {total} rows, {on} answering, {one} for an exact host search")
-                print(f"filters: {total} rows, {on} answering, search finds {one}")
+                if total != len(hosts) or on != want_on or hosts[0] not in found:
+                    bad(f"filters: {total} rows for {len(hosts)} hosts, {on} answering for {want_on} in the data, search for the first host returned {found[:3]}")
+                if kept != "on":
+                    bad("a filter chip loses the keyboard focus when it is toggled")
+                print(f"filters: {total} rows, {on} answering, search finds the host, focus stays on the chip")
+                # narrow width: rail items keep their names
                 # keyboard: first row button opens the drawer with Enter
                 page.focus("#tb .rowbtn")
                 page.keyboard.press("Enter")
                 if not page.evaluate("document.getElementById('drawer').classList.contains('show')"):
                     bad("Enter on a row button does not open the drawer")
                 page.keyboard.press("Escape")
+            if w == 390:
+                unnamed = page.evaluate("[...document.querySelectorAll('#nav a')].filter(a=>!(a.textContent||'').trim()||!a.getAttribute('title')).length")
+                if unnamed:
+                    bad(f"390px: {unnamed} rail items without a name")
             page.close()
         # offline: nothing from the network
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
@@ -111,6 +122,12 @@ def main():
         rows = page.evaluate("document.querySelectorAll('#tb tbody tr').length")
         if errors or mode not in ("2d", "none") or not rows:
             bad(f"offline: mode {mode}, {rows} rows, errors {errors[:2]}")
+        if mode == "2d":
+            page.wait_for_timeout(1500)
+            hint = page.inner_text("#hint")
+            if page.evaluate("(function(){var b=document.querySelector('#ctl [data-c=mode]');return b&&!b.hidden;})()"):
+                bad("offline: the page offers a 3D view that cannot load")
+            print(f"offline hint: {hint[:60]}")
         print(f"offline: radar in {mode}, {rows} rows")
         browser.close()
     print("OK" if not problems else f"{len(problems)} problems")

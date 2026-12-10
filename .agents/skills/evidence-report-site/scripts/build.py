@@ -19,6 +19,8 @@ import re
 import sys
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from html.parser import HTMLParser
+from urllib.parse import quote, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "assets")
@@ -44,6 +46,62 @@ TWO_LABEL = {"com.br", "net.br", "org.br", "app.br", "ia.br", "co.uk", "org.uk",
 
 def die(msg):
     sys.exit("build: " + msg)
+
+
+# ---------- what may enter the page as markup ----------
+# Text written in case.json is inline HTML, limited to these tags and
+# attributes. Everything that comes from a host, an API or a raw file is
+# escaped instead. Figures are inline SVG and get their own check.
+AUTHORED_TAGS = {"a", "b", "strong", "em", "i", "code", "span", "br", "p", "ul", "ol", "li", "small", "sub", "sup", "div",
+                 "table", "thead", "tbody", "tr", "th", "td", "h3", "h4", "dl", "dt", "dd", "abbr", "kbd"}
+AUTHORED_ATTRS = {"class", "href", "title", "colspan", "rowspan", "lang", "target", "rel"}
+SVG_REFUSED = {"script", "foreignobject", "iframe", "object", "embed", "style", "a", "audio", "video", "animate", "set"}
+
+
+class _Authored(HTMLParser):
+    def __init__(self, where, check_link):
+        super().__init__(convert_charrefs=True)
+        self.where, self.check_link = where, check_link
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in AUTHORED_TAGS:
+            die(f"tag <{tag}> is not allowed in {self.where}. Allowed: {', '.join(sorted(AUTHORED_TAGS))}")
+        for name, value in attrs:
+            if name not in AUTHORED_ATTRS:
+                die(f"attribute '{name}' is not allowed on <{tag}> in {self.where}")
+            if name == "href":
+                self.check_link(value or "", self.where, True)
+
+    handle_startendtag = handle_starttag
+
+
+class _Svg(HTMLParser):
+    def __init__(self, where):
+        super().__init__(convert_charrefs=True)
+        self.where = where
+
+    def handle_starttag(self, tag, attrs):
+        if tag in SVG_REFUSED:
+            die(f"<{tag}> is not allowed in {self.where}")
+        for name, value in attrs:
+            v = re.sub(r"\s+", "", value or "").lower()
+            if name.startswith("on"):
+                die(f"event attribute '{name}' is not allowed in {self.where}")
+            if "javascript:" in v or "data:text/html" in v:
+                die(f"script URL in attribute '{name}' of {self.where}")
+            if name in ("href", "xlink:href", "src") and not (v.startswith("#") or v.startswith("data:image/")):
+                die(f"{self.where}: '{name}' may only point inside the file or to an embedded image")
+
+    handle_startendtag = handle_starttag
+
+
+def read_svg(path, where):
+    svg = open(path, encoding="utf-8").read()
+    if "<svg" not in svg:
+        die(f"{where} is not an SVG file")
+    svg = svg[svg.index("<svg"):]
+    _Svg(where).feed(svg)
+    return svg
 
 
 def parse_iso(s):
@@ -83,14 +141,23 @@ def theme(case):
          "font_family": 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif',
          "mono_family": 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace', "font_css_url": ""}
     t.update(case.get("theme", {}))
+    for k, v in t.items():
+        if k in ("font_family", "mono_family"):
+            if re.search(r"[<>{};]", v):
+                die(f"theme.{k} has a character that does not belong in a font list")
+        elif k not in ("font_css_url", "logo") and not re.match(r"^#[0-9A-Fa-f]{6}$", str(v)):
+            die(f"theme.{k} must be a #RRGGBB colour, got '{v}'")
     for k in ("accent", "warn", "ok"):
         t.setdefault(k + "_ink", mix(t[k], "#000000", 0.42))
         t.setdefault(k + "_tint", mix(t[k], "#FFFFFF", 0.92))
     t.setdefault("accent_soft", mix(t["accent"], "#FFFFFF", 0.80))
     t.setdefault("accent_mid", mix(t["accent"], "#FFFFFF", 0.38))
-    for k in ("accent_ink", "warn_ink", "ok_ink", "ink2"):
+    for k in ("accent", "accent_ink", "warn_ink", "ok_ink", "ink2"):
         if contrast(t[k], t["card"]) < 4.5:
-            die(f"theme.{k} ({t[k]}) has contrast {contrast(t[k], t['card']):.2f} on the card colour, below 4.5")
+            die(f"theme.{k} ({t[k]}) has contrast {contrast(t[k], t['card']):.2f} on the card colour, below 4.5. "
+                "The accent carries white text on buttons and coloured text on the card, so pick a darker one.")
+    if t["font_css_url"] and not t["font_css_url"].startswith("https://"):
+        die("theme.font_css_url must be an https URL")
     return t
 
 
@@ -118,11 +185,12 @@ def free_suffix(host, extra):
     return ""
 
 
-def registrable(host, extra):
+def registrable(host, extra, extra_suffixes=()):
     if free_suffix(host, extra):
         return ""
     lab = host.split(".")
-    n = 3 if ".".join(lab[-2:]) in TWO_LABEL else 2
+    two = ".".join(lab[-2:])
+    n = 3 if two in TWO_LABEL or two in set(extra_suffixes) else 2
     return ".".join(lab[-n:])
 
 
@@ -174,7 +242,7 @@ def ranked(counter, other_label):
     return big + ([(other_label, small)] if small else [])
 
 
-def timeline(rows, check_day, window, hl_family, T, L, fmt_day):
+def timeline(rows, check_day, window, hl_family, T, L, fmt_day, fmt_short):
     """One row per domain, a dot on its registration date. Dates before the
     window are drawn in a narrow column on the left, with their own label."""
     d1 = check_day + timedelta(days=5)
@@ -207,7 +275,7 @@ def timeline(rows, check_day, window, hl_family, T, L, fmt_day):
         o.append(f'<line x1="336" y1="{y}" x2="{xb1}" y2="{y}" stroke="#EEF0F4" stroke-width="1"/>')
         o.append(f'<text x="328" y="{y + 4}" text-anchor="end" font-size="12" font-family="{E(T["mono_family"])}" font-weight="{600 if fam else 400}" fill="{T["accent_ink"] if fam else T["ink"]}">{E(r["h"])}</text>')
         o.append(f'<circle cx="{x:.1f}" cy="{y}" r="7" fill="{T["accent"] if fam else "#8994A9"}" stroke="#fff" stroke-width="2"/>')
-        lab = fmt_day(d) if d < d0 else fmt_day(d)[:5]
+        lab = fmt_day(d) if d < d0 else fmt_short(d)
         near = x + 190 >= xs  # close to the check line: labels go to the left of the dot
         o.append(f'<text x="{x - 13 if near else x + 13:.1f}" y="{y + 4}" text-anchor="{"end" if near else "start"}" font-size="12" font-weight="700" fill="{T["ink"]}">{lab}</text>')
         if r["st"] == "on":
@@ -242,11 +310,15 @@ def main():
     tz = checked.tzinfo
     off = tz.utcoffset(None)
     hrs = off.total_seconds() / 3600
-    tz_label = meta.get("tz_label") or ("UTC" if hrs == 0 else f"GMT{hrs:+g}")
+    # the label always follows the offset of check.tsv, so it cannot disagree with the hours shown
+    tz_label = "UTC" if hrs == 0 else f"GMT{hrs:+g}"
     pt = lang.lower().startswith("pt")
 
     def fmt_day(d):
         return f"{d.day:02d}/{d.month:02d}/{d.year}" if pt else d.isoformat()
+
+    def fmt_short(d):
+        return f"{d.day:02d}/{d.month:02d}" if pt else f"{d.month:02d}-{d.day:02d}"
 
     def fmt_time(d):
         return f"{d.hour:02d}h{d.minute:02d}" if pt else f"{d.hour:02d}:{d.minute:02d}"
@@ -266,6 +338,27 @@ def main():
     if os.path.exists(p):
         SCAN = {r["host"]: r for r in read_tsv(p)[1]}
     scan_base = meta.get("scan_result_url", "https://urlscan.io/result/{id}/")
+    if urlparse(scan_base).scheme not in ("http", "https") or "{id}" not in scan_base:
+        die("meta.scan_result_url must be an http(s) URL with {id}")
+    extra_suffixes = case.get("extra_public_suffixes", [])
+
+    # A suspect address must never become a link. Every URL that the page
+    # turns into a link is checked against the hosts of the case.
+    suspects = {h["host"].lower() for h in case.get("hosts", [])} | {d["host"].lower() for d in case.get("discarded", [])}
+    suspect_domains = {registrable(s, extra_free, extra_suffixes) for s in suspects} - {""}
+
+    def check_link(u, where, allow_fragment=False):
+        if allow_fragment and u.startswith("#"):
+            return u
+        pu = urlparse(u)
+        host = (pu.hostname or "").lower()
+        if pu.scheme not in ("http", "https") or not host:
+            die(f"{where}: '{u}' is not an http(s) link" + (" or a #section link" if allow_fragment else ""))
+        for s in suspects | suspect_domains:
+            if host == s or host.endswith("." + s):
+                die(f"{where}: '{u}' points at a host of the case ({s}). Suspect addresses are written as text, never linked. "
+                    "Link the third-party capture or report instead.")
+        return u
 
     groups = case.get("groups") or DEFAULT_GROUPS
     if [g["id"] for g in groups] != list(range(1, len(groups) + 1)):
@@ -275,6 +368,12 @@ def main():
         return T.get(v, v)
     G = {g["id"]: {"n": g.get("name") or L[g["key"]], "c": col(g["color"]), "t": col(g["tint"]), "i": col(g["ink"]),
                    "b": col(g["on"]), "conf": bool(g.get("confirmed"))} for g in groups}
+    for gid, g in G.items():
+        for k in ("c", "t", "i", "b"):
+            if not re.match(r"^#[0-9A-Fa-f]{6}$", g[k]):
+                die(f"group {gid}: colours must be #RRGGBB or a theme key, got '{g[k]}'")
+        if contrast(g["c"], g["b"]) < 4.5 or contrast(g["i"], g["t"]) < 4.5:
+            die(f"group {gid}: its number or its label does not reach 4.5 contrast on its own colour")
     types = case.get("types") or {"unknown": {"name": L["type_unknown"], "desc": ""}}
     types.setdefault("unknown", {"name": L["type_unknown"], "desc": ""})
     origins = case.get("origins") or {"initial": L["orig_initial"], "name": L["orig_name"], "fingerprint": L["orig_fingerprint"], "certificate": L["orig_certificate"]}
@@ -310,7 +409,7 @@ def main():
         if G[h["group"]]["conf"] and not h.get("proof"):
             die(f"{name}: a confirmed host needs 'proof' (what shows the impersonation and where to see it)")
         fs = free_suffix(name, extra_free)
-        dom = registrable(name, extra_free)
+        dom = registrable(name, extra_free, extra_suffixes)
         rd = RDAP.get(dom)
         hosp, hb = h.get("hosting", ""), h.get("hosting_basis", "")
         if hosp and not hb:
@@ -326,23 +425,24 @@ def main():
         d = {"h": name, "g": h["group"], "st": st, "estado": why, "manual": manual, "orig": h["origin"], "tipo": h["type"],
              "visto": h.get("seen") or L["not_seen"], "prova": h.get("proof", ""), "aberto": bool(h.get("opened")),
              "hosp": hosp, "hb": hb, "fam": h.get("family", ""), "free": bool(fs), "act": bool(h.get("list_as_active")),
-             "hl": bool(h.get("highlight")), "ev": h.get("evidence", []), "nota": h.get("note", ""),
-             "chk": {"dns": "" if c["dns"] == "lookup-failed" else c["dns"], "ns": c["ns"], "code": c["code"], "loc": c["location"],
-                     "srv": c["server"], "xv": c["platform_error"], "tt": c["title"]},
+             "hl": bool(h.get("highlight")), "ev": [check_link(u, f"{name}: evidence") for u in h.get("evidence", [])], "nota": h.get("note", ""),
+             "chk": {"dns": "" if c["dns"] == "lookup-failed" else c["dns"], "fail": c["dns"] == "lookup-failed", "ns": c["ns"],
+                     "code": c["code"], "loc": c["location"], "srv": c["server"], "xv": c["platform_error"], "tt": c["title"]},
              "shots": [{"c": s["caption"], "src": shot_src(s["file"])} for s in h.get("shots", [])]}
         if rd:
             t = local(rd["registered_at_utc"])
             reg = reg_short.get(rd["registrar"], rd["registrar"])
+            # some registries answer with a date and no registrar
             d.update(reg=reg, criado=t.date().isoformat(),
-                     rd={"d": dom, "t": f"{fmt_day(t)}, {fmt_time(t)}", "reg": rd["registrar"], "ns": rd["nameservers"], "k": t.isoformat()})
-            d["regTxt"], d["criadoTxt"] = reg, fmt_day(t)
+                     rd={"d": dom, "t": f"{fmt_day(t)}, {fmt_time(t)}", "reg": rd["registrar"] or L["no_data"], "ns": rd["nameservers"], "k": t.isoformat()})
+            d["regTxt"], d["criadoTxt"] = reg or L["no_data"], fmt_day(t)
         else:
             d.update(reg="", criado="", rd=None, regTxt=L["na_free"] if fs else L["no_data"], criadoTxt=L["na_short"] if fs else L["no_data"])
         sc = SCAN.get(name)
         if sc:
             t = local(sc["time"])
             d["scan"] = {"id": sc["id"], "title": sc["title"], "t": f"{fmt_day(t)}, {fmt_time(t)}", "ip": sc["ip"], "asn": sc["asn"],
-                         "u": scan_base.format(id=sc["id"])}
+                         "u": scan_base.format(id=quote(sc["id"], safe=""))}
         else:
             d["scan"] = None
         le = h.get("last_evidence", {})
@@ -364,18 +464,26 @@ def main():
 
     conf = [x for x in hosts if G[x["g"]]["conf"]]
     active = [x for x in hosts if x["st"] == "on" and (G[x["g"]]["conf"] or x["act"])]
-    dated = sorted((x for x in hosts if x["rd"]), key=lambda x: x["rd"]["k"])
+    # Registration facts belong to the registrable domain. Two hosts under the
+    # same domain are one registration, so everything below counts domains.
+    dom_hosts = {}
+    for x in hosts:
+        if x["rd"]:
+            dom_hosts.setdefault(x["rd"]["d"], []).append(x)
+    dated = sorted((v[0] for v in dom_hosts.values()), key=lambda x: x["rd"]["k"])
     window = int(case.get("recent_days", 90))
     cut = (checked.date() - timedelta(days=window)).isoformat()
     recent = [x for x in dated if x["criado"] >= cut]
     famn = Counter(x["fam"] for x in hosts if x["fam"])
     hosp_conf = Counter(x["hosp"] or L["sect_unknown"] for x in conf)
-    reg_all = Counter(x["reg"] for x in dated)
+    reg_all = Counter(x["reg"] for x in dated if x["reg"])
 
     tok = {"n.total": len(hosts), "n.confirmed": len(conf),
-           "n.confirmed_on": sum(x["st"] == "on" for x in conf), "n.confirmed_off": sum(x["st"] != "on" for x in conf),
+           "n.confirmed_on": sum(x["st"] == "on" for x in conf), "n.confirmed_off": sum(x["st"] in ("down", "off") for x in conf),
+           "n.confirmed_nc": sum(x["st"] == "nc" for x in conf),
            "n.confirmed_down": sum(x["st"] == "down" for x in conf), "n.confirmed_no_address": sum(x["st"] == "off" for x in conf),
            "n.on": sum(x["st"] == "on" for x in hosts), "n.active": len(active), "n.active_free": sum(x["free"] for x in active),
+           "n.active_other": sum(not G[x["g"]]["conf"] for x in active), "n.registrar_known": sum(reg_all.values()),
            "n.highlight": sum(x["hl"] for x in hosts), "n.opened": sum(x["aberto"] for x in hosts),
            "n.discarded": len(case.get("discarded", [])), "n.dated": len(dated), "n.recent": len(recent), "recent.days": window,
            "recent.since": fmt_day(date.fromisoformat(cut)), "n.families": len(fams), "n.family_max": max(famn.values(), default=0),
@@ -434,18 +542,29 @@ def main():
 
     forbid = meta.get("forbid_chars", [])
 
+    PLAIN = {"case.meta.page_title", "case.meta.nav_title", "case.meta.nav_sub", "case.meta.brand", "case.sections.nav"}
+    NOT_TEXT = (".id", ".type", ".key", ".file", ".url", ".href", ".cmd", ".origin", ".tone", ".auto", ".forbid_chars",
+                ".scan_result_url", ".lang", ".tz_label", ".highlight_family")
+
+    def is_html(where):
+        """True for fields the page inserts as markup. The rest is escaped later, by the build or by the page."""
+        return not (where == "" or where in PLAIN or where.startswith("case.evidence") or where.endswith(".evidence.label")
+                    or where.endswith(NOT_TEXT))
+
     def sub(s, where=""):
+        as_html = is_html(where)
+
         def rep(m):
             k = m.group(1).strip()
             if k not in tok:
                 die(f"unknown token {{{{{k}}}}} in {where}. Known tokens: {', '.join(sorted(tok))}")
-            return str(tok[k])
+            return E(str(tok[k])) if as_html else str(tok[k])
         out = re.sub(r"\{\{([^{}]+)\}\}", rep, s)
-        for ch in forbid if not where.endswith((".cmd", ".forbid_chars", ".url", ".href")) else ():
+        for ch in forbid if not where.endswith(NOT_TEXT) else ():
             if ch in re.sub(r"<[^>]+>|&[a-z#0-9]+;", "", out):
                 die(f"forbidden character '{ch}' in {where}: {out[:90]}")
-        if "<script" in out.lower():
-            die(f"script tag in {where}")
+        if as_html:
+            _Authored(where, check_link).feed(out)
         return out
 
     def walk(o, where):
@@ -502,12 +621,14 @@ def main():
     def auto(kind, f):
         lst = pick(f)
         if kind == "check":
-            return {"cols": L["cols_check"], "rows": [[x["h"], stn[x["st"]], x["chk"]["dns"] or L["no_address"], code_txt(x["chk"]), x["chk"]["loc"],
+            return {"cols": L["cols_check"], "rows": [[x["h"], stn[x["st"]], L["lookup_failed"] if x["chk"]["fail"] else x["chk"]["dns"] or L["no_address"], code_txt(x["chk"]), x["chk"]["loc"],
                                                        x["chk"]["srv"], x["chk"]["xv"], x["chk"]["tt"]] for x in lst]}
         if kind == "hosting":
             return {"cols": L["cols_hosting"], "rows": [[x["h"], x["hosp"] or L["sect_unknown"], x["hb"], x["rd"]["reg"] if x["rd"] else x["regTxt"]] for x in lst]}
         if kind == "registration":
-            return {"cols": L["cols_registration"], "rows": [[x["h"], x["rd"]["d"], x["rd"]["t"], x["rd"]["reg"], x["rd"]["ns"]] for x in sorted((x for x in lst if x["rd"]), key=lambda x: x["rd"]["k"])]}
+            picked = {x["h"] for x in lst}
+            return {"cols": L["cols_registration"], "rows": [[x["rd"]["d"], ", ".join(y["h"] for y in dom_hosts[x["rd"]["d"]] if y["h"] in picked), x["rd"]["t"], x["rd"]["reg"], x["rd"]["ns"]]
+                                                            for x in dated if any(y["h"] in picked for y in dom_hosts[x["rd"]["d"]])]}
         if kind == "proof":
             return {"cols": L["cols_proof"], "rows": [[x["h"], x["prova"], x["visto"], [link(u) for u in x["ev"]]] for x in lst]}
         if kind == "types":
@@ -554,9 +675,17 @@ def main():
             if "auto" in it:
                 it["table"] = auto(it.pop("auto"), it.pop("filter", None))
             if "shots_of" in it:
+                for h in it["shots_of"]:
+                    if h not in by:
+                        die(f"evidence '{key}': shots_of cites a host that is not in the case: {h}")
                 it["shots"] = [s for h in it.pop("shots_of") for s in by[h]["shots"]]
             if "src" in it:
-                it["src"] = [[u, l] for u, l in it["src"]]
+                it["src"] = [[check_link(u, f"evidence '{key}'"), l] for u, l in it["src"]]
+            for row in (it.get("table") or {}).get("rows", []) if "auto" not in it else []:
+                for c in row if isinstance(row, list) else []:
+                    for one in c if isinstance(c, list) else [c]:
+                        if isinstance(one, dict):
+                            check_link(one.get("u", ""), f"evidence '{key}' table")
             items.append(it)
         EVD[key] = {"t": ev["title"], "items": items}
 
@@ -602,10 +731,7 @@ def main():
         f = s.get("figure")
         if not f:
             return ""
-        svg = open(os.path.join(cdir, f["file"]), encoding="utf-8").read()
-        if "<script" in svg.lower():
-            die(f"script tag in {f['file']}")
-        svg = svg[svg.index("<svg"):]
+        svg = read_svg(os.path.join(cdir, f["file"]), f["file"])
         cap = f'<figcaption>{f.get("caption", "")} {evbs(f.get("evidence"))}</figcaption>' if f.get("caption") or f.get("evidence") else ""
         return f'<figure class="fig"><div class="scrollx"><div style="min-width:{int(f.get("min_width", 900))}px">{svg}</div></div>{cap}</figure>'
 
@@ -614,7 +740,7 @@ def main():
         o = f'<div class="card trio flush">{msgs}</div>' if msgs else ""
         st = s.get("start")
         if st:
-            o += f'<div class="first"><b class="t">{st["title"]}</b>' + "".join(f'<a href="{E(l["href"])}">{l["text"]}</a>' for l in st["links"]) + \
+            o += f'<div class="first"><b class="t">{st["title"]}</b>' + "".join(f'<a href="{E(check_link(l["href"], "summary start link", True))}">{l["text"]}</a>' for l in st["links"]) + \
                 (f'<span class="dec">{st["decision"]}</span>' if st.get("decision") else "") + "</div>"
         return o
 
@@ -625,7 +751,7 @@ def main():
             o += f'<div class="figrow gap"><p class="figtitle">{s.get("highlight_title", "")}</p></div>' \
                  f'<div class="tw"><table id="highlight-tb"><thead><tr>{"".join(f"<th>{E(c)}</th>" for c in L["cols_highlight"])}</tr></thead><tbody></tbody></table></div>'
         if case.get("discarded"):
-            o += f'<details class="more"><summary><span>{sub(L["discarded_summary"])} <small>{sub(L["discarded_small"])}</small></span></summary><div class="db">' \
+            o += f'<details class="more"><summary><span>{E(sub(L["discarded_summary"]))} <small>{E(sub(L["discarded_small"]))}</small></span></summary><div class="db">' \
                  f'<div class="tw short"><table class="plain" id="discarded-tb"><thead><tr>{"".join(f"<th>{E(c)}</th>" for c in L["cols_discarded"])}</tr></thead><tbody></tbody></table></div></div></details>'
         return o
 
@@ -647,7 +773,7 @@ def main():
     def s_flow(s):
         o = figure(s)
         if s.get("breakdown"):
-            o += f'<div class="figrow gap"><p class="figtitle">{sub(L["types_title"])}</p>{evb("types")}</div><div class="card" id="types"></div>'
+            o += f'<div class="figrow gap"><p class="figtitle">{E(sub(L["types_title"]))}</p>{evb("types")}</div><div class="card" id="types"></div>'
         return o
 
     def s_active(s):
@@ -658,22 +784,27 @@ def main():
 
     def s_infra(s):
         o = ""
-        tl = [{"h": x["h"], "day": date.fromisoformat(x["criado"]), "fam": x["fam"], "st": x["st"]} for x in dated if x["g"] <= s.get("timeline_max_group", 4)]
+        tl = []
+        for x in dated:
+            same = dom_hosts[x["rd"]["d"]]
+            if min(y["g"] for y in same) <= s.get("timeline_max_group", 4):
+                tl.append({"h": x["h"] if len(same) == 1 else x["rd"]["d"], "day": date.fromisoformat(x["criado"]),
+                           "fam": next((y["fam"] for y in same if y["fam"]), ""), "st": "on" if any(y["st"] == "on" for y in same) else x["st"]})
         if tl:
             o += f'<figure class="fig"><div class="figrow"><p class="figtitle">{E(L["tl_fig"])}</p>{evb("registration")}</div><div class="scrollx"><div style="min-width:900px">' + \
-                 timeline(tl, checked.date(), int(s.get("timeline_days", 120)), s.get("highlight_family", ""), T, L, fmt_day) + \
-                 f'</div></div><figcaption>{sub(L["tl_caption"]).format(n=len(tl))}</figcaption></figure>'
+                 timeline(tl, checked.date(), int(s.get("timeline_days", 120)), s.get("highlight_family", ""), T, L, fmt_day, fmt_short) + \
+                 f'</div></div><figcaption>{E(sub(L["tl_caption"]).format(n=len(tl)))}</figcaption></figure>'
         cells = ""
         if hosp_conf:
-            cells += f'<figure class="fig"><div class="figrow"><p class="figtitle">{sub(L["hosting_fig"])}</p>{evb("hosting")}</div>' + \
-                     bars("hosp", sub(L["hosting_fig"]), L["hosting_desc"], ranked(hosp_conf, L["other_one_each"]), T) + f'<figcaption>{sub(L["hosting_caption"])}</figcaption></figure>'
+            cells += f'<figure class="fig"><div class="figrow"><p class="figtitle">{E(sub(L["hosting_fig"]))}</p>{evb("hosting")}</div>' + \
+                     bars("hosp", sub(L["hosting_fig"]), L["hosting_desc"], ranked(hosp_conf, L["other_one_each"]), T) + f'<figcaption>{E(sub(L["hosting_caption"]))}</figcaption></figure>'
         if reg_all:
-            cells += f'<figure class="fig"><div class="figrow"><p class="figtitle">{sub(L["registrar_fig"])}</p>{evb("registration")}</div>' + \
-                     bars("reg", sub(L["registrar_fig"]), L["registrar_desc"], ranked(reg_all, L["other_one_each"]), T) + f'<figcaption>{sub(L["registrar_caption"])}</figcaption></figure>'
+            cells += f'<figure class="fig"><div class="figrow"><p class="figtitle">{E(sub(L["registrar_fig"]))}</p>{evb("registration")}</div>' + \
+                     bars("reg", sub(L["registrar_fig"]), L["registrar_desc"], ranked(reg_all, L["other_one_each"]), T) + f'<figcaption>{E(sub(L["registrar_caption"]))}</figcaption></figure>'
         return o + (f'<div class="grid g2 gap16">{cells}</div>' if cells else "")
 
     def s_hosts(s):
-        th = "".join(f'<th><button type="button" data-sort="{k}" aria-sort="{"ascending" if k == "g" else "none"}">{E(sub(L[lab]))}</button></th>' if k else f"<th>{E(L[lab])}</th>"
+        th = "".join(f'<th aria-sort="{"ascending" if k == "g" else "none"}"><button type="button" data-sort="{k}">{E(sub(L[lab]))}</button></th>' if k else f"<th>{E(L[lab])}</th>"
                      for k, lab in (("h", "th_host"), ("g", "th_evidence"), ("st", "th_state"), ("", "th_type"), ("hosp", "th_hosting"), ("criado", "th_registered"), ("data", "th_last")))
         return f'''<div class="filters" data-filters="table"></div>
 <div class="tw"><table id="tb"><thead><tr>{th}</tr></thead><tbody></tbody></table>
@@ -695,7 +826,7 @@ def main():
 
     def s_sources(s):
         return '<div class="card"><ul class="refs">' + "".join(
-            f'<li><a href="{E(i["url"])}" target="_blank" rel="noopener noreferrer">{i["label"]}</a>{", " + i["date"] if i.get("date") else ""}</li>' for i in s.get("items", [])) + "</ul></div>"
+            f'<li><a href="{E(check_link(i["url"], "sources"))}" target="_blank" rel="noopener noreferrer">{i["label"]}</a>{", " + i["date"] if i.get("date") else ""}</li>' for i in s.get("items", [])) + "</ul></div>"
 
     def s_text(s):
         return figure(s) + (f'<div class="card prose">{s["html"]}</div>' if s.get("html") else "")
@@ -706,17 +837,24 @@ def main():
     ids = [s["id"] for s in sections]
     if len(set(ids)) != len(ids) or "top" in ids:
         die("section ids must be unique, and 'top' is reserved")
+    for i in ids:
+        if not re.match(r"^[a-z][a-z0-9-]*$", i):
+            die(f"section id '{i}' must be lowercase letters, digits and hyphens")
     hosts_id = next((s["id"] for s in sections if s["type"] == "hosts"), "")
     if not hosts_id:
         die("the case needs one section of type 'hosts': it is the table version of everything else")
-    nav = f'<li><a href="#top"><span>{E(L["overview"])}</span></a></li>'
+    # the title keeps the item named when the rail shrinks to dots
+    nav = f'<li><a href="#top" title="{E(L["overview"])}"><span>{E(L["overview"])}</span></a></li>'
     main_html = ""
     for n, s in enumerate(sections, 1):
         if s["type"] not in render:
             die(f"unknown section type '{s['type']}'")
-        nav += f'<li><a href="#{E(s["id"])}"><span>{E(s["nav"])}</span></a></li>'
+        nav += f'<li><a href="#{E(s["id"])}" title="{E(s["nav"])}"><span>{E(s["nav"])}</span></a></li>'
         main_html += f'<section id="{E(s["id"])}" data-nav><div class="wrap">{head(s, n)}{render[s["type"]](s)}{details(s.get("details"))}</div></section>\n'
 
+    for k in authored.get("kpis", []):
+        if k.get("tone", "") not in ("", "p", "o", "g"):
+            die(f"kpi tone must be p, o or g, got '{k['tone']}'")
     kpis = "".join(f'<div class="card kpi {k.get("tone", "")}"><div class="v">{k["value"]}</div><div class="k">{k["label"]}</div><div class="d">{k.get("detail", "")}</div>{evbs(k.get("evidence"))}</div>'
                    for k in authored.get("kpis", []))
     cav = authored.get("caveat")
@@ -730,10 +868,7 @@ def main():
 
     logo = ""
     if case.get("theme", {}).get("logo"):
-        svg = open(os.path.join(cdir, case["theme"]["logo"]), encoding="utf-8").read()
-        if "<script" in svg.lower():
-            die("script tag in the logo file")
-        logo = svg[svg.index("<svg"):].replace("<svg", '<svg class="brand-mark"', 1)
+        logo = read_svg(os.path.join(cdir, case["theme"]["logo"]), "the logo file").replace("<svg", '<svg class="brand-mark"', 1)
 
     unused = sorted(set(authored.get("evidence", {})) - used)
     if unused:
@@ -750,18 +885,31 @@ def main():
     font = f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="{E(T["font_css_url"])}" rel="stylesheet">' if T["font_css_url"] else ""
 
     def js(o):
-        return json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    page = open(os.path.join(ASSETS, "template.html"), encoding="utf-8").read()
+        # The data sits inside a <script> block and carries text from suspect
+        # pages. Escaping these characters keeps any "</script>", "<!--" or
+        # line separator in that text from ending or derailing the block.
+        s = json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+        for ch, esc in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
+            s = s.replace(ch, esc)
+        return s
+    template = open(os.path.join(ASSETS, "template.html"), encoding="utf-8").read()
     subs = {"LANG": E(lang), "PAGE_TITLE": E(meta.get("page_title") or re.sub(r"<[^>]+>", "", meta["title"])), "FONT": font, "THEME": root,
             "LOGO": logo, "NAV_TITLE": E(meta.get("nav_title", meta.get("brand", ""))), "NAV_SUB": E(meta.get("nav_sub", "")), "NAV": nav,
-            "MAIN": hero + main_html, "FOOTER": meta.get("footer") or sub(L["footer"]),
+            "MAIN": hero + main_html, "FOOTER": meta.get("footer") or E(sub(L["footer"])),
             "DATA": js(hosts), "CFG": js(cfg), "EVD": js(used_ev), "DESC": js(case.get("discarded", []))}
-    for k, v in subs.items():
-        page = page.replace(f"@@{k}@@", v)
-    page = re.sub(r"@@L:([a-z_0-9]+)@@", lambda m: E(sub(L[m.group(1)])), page)
-    left = re.search(r"@@[A-Z_:a-z0-9]+@@", page)
-    if left:
-        die(f"placeholder left in the page: {left.group(0)}")
+
+    def fill(m):
+        k = m.group(1)
+        if k.startswith("L:"):
+            if k[2:] not in L:
+                die(f"the template asks for a label that does not exist: {k[2:]}")
+            return E(sub(L[k[2:]]))
+        if k not in subs:
+            die(f"the template has an unknown placeholder: @@{k}@@")
+        return subs[k]
+    # One pass over the template. What is inserted is never scanned again, so
+    # text that happens to look like a placeholder stays text.
+    page = re.sub(r"@@([A-Z_]+|L:[a-z_0-9]+)@@", fill, template)
 
     out = a.out or os.path.join(cdir, "report.html")
     with open(out, "w", encoding="utf-8") as f:
