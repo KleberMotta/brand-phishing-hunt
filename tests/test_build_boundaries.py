@@ -150,7 +150,6 @@ else:
         if not v:
             fails.append(k)
 
-shutil.rmtree(WORK, ignore_errors=True)
 # ---- 4. themes: dark brand colours build, and every group number reaches 4.5 on its colour
 sys.path.insert(0, os.path.dirname(BUILD))
 from build import contrast  # noqa: E402
@@ -203,5 +202,6 @@ print(("ok   " if ok else "FAIL ") + "no registrar known -> " + out.splitlines()
 if not ok:
     fails.append("no registrar known")
 
+shutil.rmtree(WORK, ignore_errors=True)
 print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))
 sys.exit(1 if fails else 0)
