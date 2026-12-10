@@ -1,0 +1,19 @@
+# checked_at=2026-08-19T10:40:00-03:00
+# method=DNS over HTTPS (cloudflare-dns.com) and one HTTPS GET of / per host
+host	dns	ns	code	location	server	platform_error	title	size
+acmepay-saque.hostgratis.example	192.0.2.10	ns1.hostgratis.example, ns2.hostgratis.example	200		HostGratis		Confirme seu recebimento	48211
+acmepay.central-de-recebimentos.example	198.51.100.21	ns1.registrador-a.example, ns2.registrador-a.example	200		cloudflare		Acme Pay - Confirme seu recebimento	51877
+acmepay-login.hostgratis.example	192.0.2.11	ns1.hostgratis.example, ns2.hostgratis.example	200		HostGratis		Acesse sua carteira - Acme Pay	20114
+acmepay.pedido-online.example	198.51.100.22	ns1.registrador-a.example, ns2.registrador-a.example	302	https://acmepay.example/	cloudflare			0
+painel-acmepay.example	203.0.113.40	ns1.registrador-b.example, ns2.registrador-b.example	200		nginx		Painel do cliente | Acme Pay	18740
+acmepay-lojista.hostgratis.example	192.0.2.12	ns1.hostgratis.example, ns2.hostgratis.example	451		HostGratis	DEPLOYMENT_DISABLED		0
+acmepay.entrega-expressa.example		ns1.registrador-a.example, ns2.registrador-a.example				NXDOMAIN		0
+acmepay-estorno.example	203.0.113.41	ns1.registrador-b.example, ns2.registrador-b.example	no-connection			ConnectionRefusedError		0
+suporte-acmepay.test		verification-hold.suspended.example						0
+acmepay.oferta-relampago.example	198.51.100.23	ns1.registrador-c.example, ns2.registrador-c.example	200		cloudflare		Oferta relâmpago	9120
+acmepay-premios.example						NXDOMAIN		0
+acmepaybrasil.example	203.0.113.42	ns1.estacionamento.example, ns2.estacionamento.example	200		nginx		acmepaybrasil.example está à venda	3310
+acme-pay.example						NXDOMAIN		0
+acmepay-app.hostgratis.example	192.0.2.13	ns1.hostgratis.example, ns2.hostgratis.example	404		HostGratis	DEPLOYMENT_NOT_FOUND		0
+acmepay-fans.example	203.0.113.43	ns1.registrador-b.example, ns2.registrador-b.example	200		nginx		Fórum de usuários Acme Pay	30455
+acmepai.example	203.0.113.44	ns1.registrador-c.example, ns2.registrador-c.example	200		Apache		Acme Pai Materiais de Construção	22790

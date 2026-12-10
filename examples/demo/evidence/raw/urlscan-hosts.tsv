@@ -1,0 +1,11 @@
+# searched_at=2026-08-19T09:35:00-03:00
+# window_days=120
+host	found_by	time	title	final_domain	ip	asn	status	id
+acmepay.central-de-recebimentos.example	fingerprint-title-1	2026-08-17T13:02:00Z	Acme Pay - Confirme seu recebimento	acmepay.central-de-recebimentos.example	198.51.100.21	EXAMPLE-NET-A	200	0193a001-0000-7000-8000-000000000001
+acmepay.pedido-online.example	name-domain	2026-08-13T19:41:00Z	Finalize sua compra | Acme Pay	acmepay.pedido-online.example	198.51.100.22	EXAMPLE-NET-A	200	0193a001-0000-7000-8000-000000000002
+painel-acmepay.example	name-domain, name-title	2026-08-15T10:10:00Z	Painel do cliente | Acme Pay	painel-acmepay.example	203.0.113.40	EXAMPLE-NET-B	200	0193a001-0000-7000-8000-000000000003
+acmepay-lojista.hostgratis.example	name-domain	2026-08-09T15:26:00Z	Confirme seu recebimento	acmepay-lojista.hostgratis.example	192.0.2.12	EXAMPLE-HOSTGRATIS	200	0193a001-0000-7000-8000-000000000004
+acmepay.entrega-expressa.example	fingerprint-path-1	2026-06-24T12:00:00Z	Acompanhe sua entrega | Acme Pay	acmepay.entrega-expressa.example	198.51.100.30	EXAMPLE-NET-A	200	0193a001-0000-7000-8000-000000000005
+acmepay-estorno.example	name-domain	2026-07-12T08:45:00Z	Estorno garantido | Acme Pay	acmepay-estorno.example	203.0.113.41	EXAMPLE-NET-B	200	0193a001-0000-7000-8000-000000000006
+suporte-acmepay.test	name-domain	2026-06-14T17:30:00Z	Em manutenção | Acme Pay	suporte-acmepay.test	203.0.113.50	EXAMPLE-NET-C	404	0193a001-0000-7000-8000-000000000007
+acmepay-fans.example	name-title	2026-07-21T11:11:00Z	Fórum de usuários Acme Pay	acmepay-fans.example	203.0.113.43	EXAMPLE-NET-B	200	0193a001-0000-7000-8000-000000000008

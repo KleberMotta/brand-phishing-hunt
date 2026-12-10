@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sites falsos que imitam a Acme Pay: caso de demonstração</title>
+
+<style>
+:root{--accent:#1F4FD8;--accent-ink:#122E7D;--accent-tint:#EDF1FC;--accent-soft:#D2DCF7;--warn:#E8710A;--warn-ink:#874206;--warn-tint:#FDF4EB;--ok:#188038;--ok-ink:#0E4A20;--ok-tint:#EDF5EF;--bg:#F6F8FA;--card:#FFFFFF;--ink:#1F2328;--ink2:#57606A;--rule:#E3E6EC;--rule2:#CBD2DC;--rail:232px;--radius:12px;--f:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--m:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+a{color:var(--accent-ink);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+[id]{scroll-margin-top:20px}
+code,.host{font-family:var(--m);font-size:.86em;overflow-wrap:anywhere}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;z-index:99}
+.skip:focus{left:8px}
+.n{white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* rail */
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--card);border-right:1px solid var(--rule);padding:22px 18px 18px;display:flex;flex-direction:column;gap:18px;z-index:20;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:42px;height:42px;display:block;flex:none}
+.brand b{display:block;font-size:14px;line-height:1.2}
+.brand small{display:block;font-size:12px;color:var(--ink2)}
+.rail-search{position:relative}
+.rail-search input{width:100%;height:38px;border:1px solid var(--rule2);border-radius:10px;padding:0 12px 0 34px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+.rail-search svg{position:absolute;left:11px;bottom:11px;width:16px;height:16px;stroke:var(--ink2)}
+.rail ol{list-style:none;margin:0;padding:0;position:relative}
+.rail ol::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:2px;background:var(--rule)}
+.rail li a{display:flex;align-items:center;gap:12px;padding:6px 0;text-decoration:none;color:var(--ink2);font-size:14px;font-weight:500;position:relative}
+.rail li a::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--rule2);flex:none;position:relative;z-index:1;transition:all .2s}
+.rail li a:hover{color:var(--ink)}
+.rail li a.on{color:var(--accent-ink);font-weight:700}
+.rail li a.on::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-tint)}
+.rail-foot{margin-top:auto;font-size:12px;color:var(--ink2);line-height:1.4}
+
+/* page */
+.page{margin-left:var(--rail);padding:0 clamp(24px,3.4vw,56px) 80px}
+.wrap{max-width:1240px;margin:0 auto}
+section,header.hero{padding:44px 0 8px}
+.eyebrow{font-size:14px;font-weight:700;color:var(--accent-ink);margin-bottom:8px;display:flex;align-items:baseline;gap:10px}
+.eyebrow i{font-style:normal;font-family:var(--m);font-weight:600;font-size:13px;color:var(--ink2)}
+h1{font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.08;font-weight:800;letter-spacing:-.02em;max-width:22ch}
+h1 em{font-style:normal;color:var(--accent)}
+h2{font-size:clamp(1.45rem,2.1vw,1.95rem);line-height:1.15;font-weight:800;letter-spacing:-.015em;max-width:34ch}
+h3{font-size:1.02rem;font-weight:700;line-height:1.3}
+.sub{color:var(--ink2);font-size:15px;margin-top:8px;max-width:78ch}
+.lead{color:var(--ink2);font-size:1.08rem;margin-top:16px;max-width:66ch}
+.head{margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-a{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr)}
+
+/* hero */
+.hero{padding-top:52px}
+.kick{font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:14px}
+.kpis{margin-top:30px}
+.kpi .v{font-size:2.9rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.kpi.p .v{color:var(--accent)}.kpi.o .v{color:var(--warn-ink)}.kpi.g .v{color:var(--ok-ink)}
+.kpi .k{font-weight:700;margin-top:8px;font-size:15px;line-height:1.3}
+.kpi .d{color:var(--ink2);font-size:13px;margin-top:6px;line-height:1.4}
+.caveat{margin-top:16px;background:var(--warn-tint);border:1px solid color-mix(in srgb,var(--warn) 40%,#fff);border-radius:var(--radius);padding:14px 18px;font-size:15px;color:var(--ink2)}
+.caveat{color:var(--ink)}
+dl.gloss{margin:8px 0 0;display:grid;grid-template-columns:150px 1fr;gap:8px 16px;font-size:14.5px}
+dl.gloss dt{font-weight:700}
+dl.gloss dd{margin:0;color:var(--ink2)}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+
+/* resumo */
+.msg h3{margin-bottom:6px}
+.msg p{color:var(--ink2);font-size:15px}
+.msg .tag{font-size:13px;font-weight:700;color:var(--accent-ink);margin-bottom:6px;display:block}
+.first{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;background:var(--warn-tint);border:1px solid color-mix(in srgb,var(--warn) 40%,#fff);border-radius:var(--radius);padding:16px 20px}
+.first .dec{font-size:14.5px;color:var(--ink2);margin-top:4px}
+.first .dec b{color:var(--ink)}
+.first b.t{font-size:14px;color:var(--warn-ink);max-width:150px;grid-row:span 4;align-self:start;padding-top:3px}
+.first a{font-weight:600;color:var(--ink);text-decoration-color:var(--warn)}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:3px 10px;font-size:12.5px;font-weight:700;line-height:1.3;white-space:nowrap;border:1px solid transparent}
+.pill i{width:8px;height:8px;border-radius:50%;flex:none;font-style:normal}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.st i{width:9px;height:9px;border-radius:50%;flex:none}
+.st.on{color:var(--warn-ink)}.st.on i{background:var(--warn);box-shadow:0 0 0 3px var(--warn-tint)}
+.st.down{color:var(--ok-ink)}.st.down i{background:var(--ok)}
+.st.off{color:var(--ink2)}.st.off i{background:#fff;border:2px solid var(--rule2)}
+.st.nc{color:var(--ink2)}.st.nc i{background:var(--rule2)}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--rule2);background:var(--card);border-radius:8px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:background .15s,border-color .15s}
+.chip i{width:9px;height:9px;border-radius:50%;font-style:normal}
+.chip b{font-weight:800;color:var(--ink2)}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip[aria-pressed="true"] b{color:#fff}
+.chip.onf[aria-pressed="true"]{background:var(--warn-tint);border-color:var(--warn);color:var(--warn-ink)}
+.filters select,.filters input[type=search]{height:34px;border:1px solid var(--rule2);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}
+.filters input[type=search]{min-width:230px}
+.filters select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding:0 36px 0 12px;max-width:270px;text-overflow:ellipsis;cursor:pointer;font-weight:600;background-color:var(--card);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357606A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:14px 14px}
+.filters select:hover{border-color:var(--accent)}
+.filters .clear{border:0;background:none;color:var(--accent-ink);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
+.count{font-size:13px;color:var(--ink2);margin-left:auto;font-weight:600}
+
+/* radar */
+.radar{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stage{position:relative;height:540px;padding:0;overflow:hidden;background:color-mix(in srgb,var(--accent) 2%,#fff)}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.stage canvas.drag{cursor:grabbing}
+.stage svg.r2d{width:100%;height:100%;display:block}
+.lab{position:absolute;left:0;top:0;pointer-events:none;font-size:12px;font-weight:700;white-space:nowrap;will-change:transform}
+.lab.sec{color:var(--ink2);background:rgba(255,255,255,.86);border:1px solid var(--rule);border-radius:6px;padding:2px 9px}
+.lab.ring{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px}
+.lab.nd{z-index:2;font-family:var(--m);font-weight:600;font-size:11px;color:var(--ink);background:#fff;border:1px solid var(--rule2);border-radius:6px;padding:1px 6px;box-shadow:0 1px 2px rgba(31,35,40,.06)}
+.ctl{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.ctl button{height:34px;min-width:34px;padding:0 10px;border:1px solid var(--rule2);border-radius:9px;background:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.ctl button:hover{border-color:var(--accent);color:var(--accent-ink)}
+.hint{font-size:13px;color:var(--ink2);margin-top:8px}
+.stage svg.lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;max-width:320px;line-height:1.4;opacity:0;transition:opacity .12s;box-shadow:0 8px 24px rgba(31,35,40,.18)}
+.tip.show{opacity:1}
+.tip b{font-family:var(--m);font-weight:600;display:block;margin-bottom:3px;overflow-wrap:anywhere}
+.tip span{color:#D5DAE3;display:block}
+.legend h3{margin-bottom:10px}
+.legend dl{margin:0 0 14px;display:grid;gap:7px}
+.legend dt{font-size:13px;font-weight:700;color:var(--ink);margin-top:6px}
+.legend dd{margin:0;display:flex;gap:9px;align-items:center;font-size:13.5px;line-height:1.3}
+.legend dd i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;font-style:normal;flex:none}
+.legend dd em{font-style:normal;color:var(--ink2);margin-left:auto;font-weight:700}
+.legend .bar{width:8px;border-radius:3px;background:var(--ink2);flex:none;margin:0 6px}
+.legend p{font-size:13px;color:var(--ink2)}
+
+/* figures */
+figure{margin:0}
+figure.fig{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:18px 18px 12px}
+.scrollx{overflow-x:auto}
+svg.dg{display:block;width:100%;height:auto;font-family:var(--f)}
+figcaption{font-size:13px;color:var(--ink2);margin-top:10px;border-top:1px solid var(--rule);padding-top:10px}
+.figtitle{font-weight:700;font-size:15px;margin-bottom:10px}
+
+/* cards list */
+.act{display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s;text-align:left;width:100%}
+.act:hover{border-color:var(--accent)}
+.act .host{font-size:14px;font-weight:600;color:var(--ink)}
+.act .pill{align-self:flex-start;max-width:100%;white-space:normal;border-radius:10px;text-align:left}
+.act p{font-size:14px;color:var(--ink2)}
+.act .meta{margin-top:auto;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--rule);padding-top:10px;display:grid;gap:2px}
+.act .meta b{color:var(--ink)}
+.var .num{font-size:1.9rem;font-weight:800;color:var(--accent);line-height:1}
+.var h3{margin:8px 0 4px}
+.var p{font-size:14px;color:var(--ink2)}
+.fam h3{margin-bottom:4px}
+.fam p{font-size:14px;color:var(--ink2);margin-bottom:12px}
+.fam .mem{display:flex;flex-wrap:wrap;gap:6px}
+.hbtn{font-family:var(--m);font-size:12px;border:1px solid var(--rule2);background:var(--bg);border-radius:8px;padding:3px 8px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;overflow-wrap:anywhere;text-align:left}
+.hbtn i{width:8px;height:8px;border-radius:50%;flex:none}
+.hbtn:hover{border-color:var(--accent);background:var(--accent-tint)}
+.note{font-size:14px;color:var(--ink2);margin-top:14px}
+
+/* details */
+details.more{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);margin-top:14px}
+details.more>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:700;display:flex;align-items:center;gap:10px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:24px;height:24px;border-radius:7px;flex:none;background:var(--accent-tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357606A' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center/14px 14px no-repeat}
+details.more[open]>summary::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357606A' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E")}
+details.more>summary small{font-weight:500;color:var(--ink2);font-size:13px;margin-left:4px}
+details.more .db{padding:2px 18px 18px}
+.db ul{margin:8px 0 0;padding-left:20px}
+.db li{margin:5px 0;font-size:14.5px}
+.db p{font-size:14.5px;margin-top:8px}
+
+/* table */
+.tw{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:auto;max-height:760px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{position:sticky;top:0;background:var(--bg);z-index:2;font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+thead th button{border:0;background:none;font:inherit;color:inherit;font-weight:700;cursor:pointer;padding:0;display:inline-flex;gap:4px}
+thead th button[aria-sort]::after{content:"↕";opacity:.45}
+thead th button[aria-sort="ascending"]::after{content:"↑";opacity:1;color:var(--accent)}
+thead th button[aria-sort="descending"]::after{content:"↓";opacity:1;color:var(--accent)}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover,tbody tr:focus-visible{background:var(--accent-tint)}
+tbody tr.sel{background:var(--accent-tint)}
+td.h{font-family:var(--m);font-size:12.5px;font-weight:500;min-width:170px;max-width:230px;overflow-wrap:anywhere}
+#tb td .pill,#tb td .st{white-space:normal}
+#tb td .pill{border-radius:10px}
+td .s{display:block;color:var(--ink2);font-size:12.5px}
+table.plain tbody tr{cursor:default}
+table.plain tbody tr:hover{background:none}
+.empty{padding:36px;text-align:center;color:var(--ink2)}
+
+/* priorities */
+.prio{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:start}
+.prio .p{width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;grid-row:span 2}
+.prio.o .p{background:var(--warn);color:var(--ink)}
+.prio p{font-size:14.5px;color:var(--ink2)}
+.stack{display:grid;gap:12px;align-content:start}
+.prio{align-content:start}
+.open li b{color:var(--ink)}
+.owner{font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--rule2);border-radius:6px;padding:1px 7px;color:var(--ink2);white-space:nowrap;margin-left:4px}
+ul.refs{margin:0;padding-left:20px;columns:2;column-gap:40px}
+ul.refs li{margin:6px 0;font-size:14.5px;break-inside:avoid}
+.mono-list{columns:2;column-gap:32px;font-family:var(--m);font-size:13px;padding-left:20px;margin:10px 0 0}
+.mono-list li{margin:4px 0;break-inside:avoid;overflow-wrap:anywhere}
+
+/* compositions */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:22px 0}
+.trio>div{padding:0 24px;border-left:1px solid var(--rule)}
+.trio>div:first-child{border-left:0}
+.trio .num{font-size:1.9rem;font-weight:800;color:var(--accent);line-height:1}
+.trio h3{margin:6px 0 6px}
+.trio p{font-size:15px;color:var(--ink2)}
+.trio>div{display:flex;flex-direction:column}
+.trio>div>p{margin-bottom:14px}
+.trio>div>.evb{margin-top:auto;align-self:flex-end}
+.segbar{display:flex;gap:3px;height:44px;margin-bottom:16px}
+.seg{display:grid;place-items:center;font-weight:800;font-size:15px;border-radius:5px;min-width:28px}
+.s0{background:var(--accent);color:#fff}.s1{background:color-mix(in srgb,var(--accent) 76%,#fff);color:#fff}.s2{background:color-mix(in srgb,var(--accent) 34%,#fff);color:var(--ink)}.s3,.s4,.s5{background:color-mix(in srgb,var(--accent) 15%,#fff);color:var(--ink)}
+.seglist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}
+.seglist li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:14.5px;color:var(--ink2)}
+.seglist b{display:grid;place-items:center;height:26px;border-radius:5px;font-size:14px}
+.seglist strong{color:var(--ink);display:block}
+.famrow{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:8px 28px;padding:18px 0;border-top:1px solid var(--rule)}
+.famrow:first-child{border-top:0;padding-top:4px}
+.famrow:last-child{padding-bottom:4px}
+.famrow .cnt{font-size:13.5px;color:var(--ink2);margin-top:4px}
+.famrow p{font-size:14.5px;color:var(--ink2);margin-bottom:10px}
+.famrow .mem{display:flex;flex-wrap:wrap;gap:6px}
+ol.prios{list-style:none;margin:0;padding:0;counter-reset:p}
+ol.prios li{counter-increment:p;display:grid;grid-template-columns:56px 1fr;gap:0 8px;padding:16px 0;border-top:1px solid var(--rule)}
+ol.prios li:first-child{border-top:0;padding-top:4px}
+ol.prios li:last-child{padding-bottom:4px}
+ol.prios li::before{content:counter(p);font-size:2rem;font-weight:800;color:var(--accent);line-height:1;grid-row:span 2}
+ol.prios li:first-child::before{color:var(--warn-ink)}
+ol.prios p{font-size:15px;color:var(--ink2);margin-top:4px;max-width:86ch}
+table.sig td{font-size:14.5px;padding:14px 12px}
+table.sig td:first-child{font-weight:700;white-space:nowrap}
+table.sig td:last-child{text-align:right;white-space:nowrap}
+.rowbtn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.rowbtn:hover{color:var(--accent-ink);text-decoration:underline}
+#ativos-tb td .pill{white-space:normal}
+#unrep-tb tbody tr,#ativos-tb tbody tr{cursor:pointer}
+.flabel{font-size:12.5px;font-weight:700;color:var(--ink2);display:block;margin-bottom:4px}
+footer.foot{margin-left:var(--rail);padding:0 clamp(24px,3.4vw,56px) 40px;font-size:13px;color:var(--ink2)}
+footer.foot .wrap{border-top:1px solid var(--rule);padding-top:18px}
+@media (pointer:coarse){.chip,.evb,.btn,.hbtn,.filters select,.ctl button,.rowbtn{min-height:44px}}
+
+/* evidence */
+.evb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule2);background:transparent;border-radius:8px;padding:3px 11px 3px 9px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.4;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.evb::before{content:"";width:13px;height:13px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357606A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3Cpath d='M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z'/%3E%3C/svg%3E") center/contain no-repeat}
+.evb:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-tint)}
+.kpi .evb,.msg .evb,.card>.evb{margin-top:12px}
+.kpi{display:flex;flex-direction:column}
+.kpi .evb{margin-top:auto;align-self:flex-end}
+.kpi .d{margin-bottom:14px}
+.head.row{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.figrow{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.figrow .figtitle{margin:0}
+.capev{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
+dialog.evd{border:0;padding:0;border-radius:12px;width:min(940px,94vw);max-height:88vh;color:var(--ink);box-shadow:0 30px 80px rgba(31,35,40,.3);overflow:hidden}
+dialog.evd[open]{display:flex;flex-direction:column}
+dialog.evd::backdrop{background:rgba(31,35,40,.42)}
+.evd-h{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--rule)}
+.evd-h p{font-size:13px;font-weight:700;color:var(--accent-ink);margin-bottom:4px}
+.evd-h h3{font-size:1.15rem}
+.evd-h .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--rule2);background:#fff;cursor:pointer;font-size:18px;line-height:1;flex:none}
+.evd-b{padding:8px 24px 24px;overflow-y:auto}
+.evi{padding:16px 0;border-bottom:1px solid var(--rule)}
+.evi:last-child{border-bottom:0}
+.evi h4{margin:0 0 6px;font-size:15px}
+.evi p{font-size:14.5px;color:var(--ink2);margin-top:6px}
+.evi ul{margin:6px 0 0;padding-left:20px;font-size:14.5px;color:var(--ink2)}
+.evi li{margin:4px 0}
+.evi .srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cmd{position:relative;margin-top:10px;background:#1F2328;color:#E8EAF0;border-radius:10px;padding:12px 84px 12px 14px;font-family:var(--m);font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd button{position:absolute;right:8px;top:8px;border:1px solid #57606A;background:#2A2F3A;color:#fff;border-radius:7px;font:inherit;font-family:var(--f);font-size:12px;font-weight:700;padding:3px 9px;cursor:pointer}
+.evt{margin-top:10px;border:1px solid var(--rule);border-radius:10px;overflow:auto;max-height:420px}
+.evt table{font-size:12.5px;min-width:720px}
+.evt td{padding:7px 10px}
+.evt td.h{min-width:190px;max-width:280px;font-size:12px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
+.shots figure{border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.shots figcaption{border:0;margin:0;padding:8px 10px;font-size:12px}
+dl.raw{margin:0;display:grid;grid-template-columns:132px 1fr;gap:6px 12px;font-size:13px}
+dl.raw dt{color:var(--ink2);font-weight:600}
+dl.raw dd{margin:0;font-family:var(--m);font-size:12px;overflow-wrap:anywhere}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(31,35,40,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,94vw);background:var(--card);border-left:1px solid var(--rule);z-index:50;transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.7,.2,1),visibility .24s;display:flex;flex-direction:column;visibility:hidden}
+.drawer.show{transform:none;visibility:visible;box-shadow:-16px 0 40px rgba(31,35,40,.12)}
+.dw-h{padding:20px 22px 16px;border-bottom:1px solid var(--rule);display:grid;gap:10px}
+.dw-h .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--rule2);background:#fff;cursor:pointer;font-size:18px;line-height:1}
+.dw-h h3{font-family:var(--m);font-weight:600;font-size:16px;overflow-wrap:anywhere;padding-right:44px}
+.dw-b{padding:18px 22px 28px;overflow-y:auto;display:grid;gap:16px}
+.dw-b dl{margin:0;display:grid;grid-template-columns:132px 1fr;gap:10px 12px;font-size:14px}
+.dw-b dt{color:var(--ink2);font-weight:600}
+.dw-b dd{margin:0}
+.dw-b .box{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14.5px}
+.dw-b .box b{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule2);background:#fff;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{color:#fff;background:var(--accent-ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.warn{font-size:12.5px;color:var(--ink2)}
+
+/* reveal */
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+@media (max-width:1180px){
+  :root{--rail:56px}
+  .rail{padding:18px 10px;align-items:center}
+  .brand b,.brand small,.rail-search,.rail li a span{display:none}
+  .rail ol::before{left:6px}
+  .g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g-a{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .radar{grid-template-columns:1fr}
+  ul.refs,.mono-list{columns:1}
+}
+@media (max-width:760px){.trio,.seglist{grid-template-columns:1fr}.trio>div{border-left:0;border-top:1px solid var(--rule);padding:16px 20px}.trio>div:first-child{border-top:0}.famrow{grid-template-columns:1fr}dl.gloss{grid-template-columns:1fr}.g4,.g5,.g3,.g2,.g-a{grid-template-columns:1fr}.stage{height:440px}}
+@media print{footer.foot{margin:0}.rail,.drawer,.scrim,.ctl,.hint{display:none}.page{margin:0}details.more>.db{display:block}}
+/* helpers used by the generated markup */
+.trio.flush{padding-left:0;padding-right:0}
+.figrow.gap{margin-top:22px}
+.grid.gap16{margin-top:16px}
+.tw.short{max-height:520px}
+.flabel.inline{margin:0}
+.flabel.inline input{margin-left:6px}
+.mem{display:flex;flex-wrap:wrap;gap:6px}
+.mem.top{margin-top:10px}
+.dw-b .s,.box .s{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px}
+.evgroup{display:flex;gap:8px;flex-wrap:wrap}
+ul.db.flat{padding-left:20px;margin:8px 0 0}
+.prose p{margin-top:10px;max-width:86ch}
+.prose p:first-child{margin-top:0}
+.nd{cursor:pointer}
+.brand-mark+div{min-width:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Pular para o conteúdo</a>
+
+<nav class="rail" aria-label="Seções do relatório">
+  <div class="brand"><div><b>Sites falsos da Acme Pay</b><small>Demonstração, dados sintéticos</small></div></div>
+  <label class="rail-search"><span class="flabel">Buscar na lista de hosts</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="railq" placeholder="Buscar host ou termo" autocomplete="off">
+  </label>
+  <ol id="nav"><li><a href="#top"><span>Visão geral</span></a></li><li><a href="#resumo"><span>Resumo</span></a></li><li><a href="#proativa"><span>Busca proativa</span></a></li><li><a href="#radar"><span>Radar dos hosts</span></a></li><li><a href="#golpe"><span>Como o golpe funciona</span></a></li><li><a href="#ativos"><span>Ativos em 19/08</span></a></li><li><a href="#familias"><span>Famílias</span></a></li><li><a href="#infra"><span>Infraestrutura</span></a></li><li><a href="#hosts"><span>Todos os hosts</span></a></li><li><a href="#detectar"><span>Como detectar</span></a></li><li><a href="#prioridades"><span>Prioridades</span></a></li><li><a href="#aberto"><span>Em aberto</span></a></li><li><a href="#fontes"><span>Fontes</span></a></li></ol>
+</nav>
+
+<main class="page">
+<header class="hero" id="top" data-nav><div class="wrap">
+<p class="kick">Caso de demonstração. A marca, os endereços e as capturas são sintéticos e servem só para mostrar a página.</p><h1><em>9 sites falsos</em> usam a marca Acme Pay, e <em>5</em> ainda respondem</h1><p class="lead">Para quem cuida de fraude e de marca. A página mostra quais sites falsos usam a marca, como o golpe funciona, quais respondiam em 19/08/2026 e por onde começar.</p>
+<div class="grid g4 kpis"><div class="card kpi "><div class="v">16</div><div class="k">hosts analisados</div><div class="d">Host é um endereço de site. Todos têm a marca no nome ou na página e aparecem em fontes públicas.</div><button type="button" class="evb" data-ev="base">Evidência</button></div><div class="card kpi p"><div class="v">9</div><div class="k">com clone ou aviso de phishing confirmado</div><div class="d">Confirmado: a página foi vista no navegador ou em captura de terceiros. Base: os 16 hosts.</div><button type="button" class="evb" data-ev="confirmed">Evidência</button></div><div class="card kpi o"><div class="v">5</div><div class="k">confirmados que respondiam em 19/08</div><div class="d">Responde: o endereço existe e devolve uma página. Checagem às 10h40 (GMT-3). Base: os 9 confirmados.</div><button type="button" class="evb" data-ev="state-confirmed">Evidência</button></div><div class="card kpi g"><div class="v">4</div><div class="k">confirmados já fora do ar</div><div class="d">2 desativados na plataforma ou no registrador e 2 sem endereço ou sem conexão. Base: os 9 confirmados.</div><button type="button" class="evb" data-ev="state-confirmed">Evidência</button></div></div><div class="caveat"><b>O que foi visto.</b> Em 19/08, 3 páginas foram abertas no navegador. As demais confirmações vêm de capturas de terceiros, com a data de cada uma. <button type="button" class="evb" data-ev="opened">Evidência</button></div><details class="more"><summary><span>Termos usados nesta página <small>6 definições curtas</small></span></summary><div class="db"><dl class="gloss"><dt>Captura</dt><dd>Foto e dados de uma página, guardados por um serviço de terceiros no dia em que ele a visitou.</dd><dt>Kit</dt><dd>Modelo de página de golpe reaproveitado em vários endereços.</dd><dt>Registrador</dt><dd>Empresa onde o domínio foi comprado.</dd><dt>Hospedagem</dt><dd>Empresa cujos servidores entregam a página.</dd><dt>DNS</dt><dd>Sistema que liga o nome de um site ao servidor.</dd><dt>RDAP</dt><dd>Consulta pública que mostra quando e onde um domínio foi registrado.</dd></dl></div></details></div></header>
+<section id="resumo" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>01</i> Resumo</p><h2>O falso recebimento é o roteiro mais comum, e 6 domínios são recentes</h2><p class="sub">3 dos 9 sites confirmados miram quem vende. Outros 2 miram quem compra, com checkout ou entrega falsa.</p></div><div class="card trio flush"><div class="msg"><span class="tag">Domínios novos</span><h3>6 domínios foram registrados desde 10/06/2026</h3><p>A data de cada registro vem de consulta pública.</p><button type="button" class="evb" data-ev="registration">Evidência</button></div><div class="msg"><span class="tag">Desativações</span><h3>Sites são desativados e novos endereços aparecem</h3><p>Das 9 páginas confirmadas, 2 foram desativadas e 2 estão sem endereço ou sem conexão. As outras 5 respondem.</p><button type="button" class="evb" data-ev="state-confirmed">Evidência</button></div><div class="msg"><span class="tag">Sem scan público</span><h3>2 páginas ativas não tinham nenhuma captura pública</h3><p>Foram achadas pela variação de nome, sem depender de alguém ter denunciado o endereço.</p><button type="button" class="evb" data-ev="proativa">Evidência</button></div></div><div class="first"><b class="t">Por onde começar (sugestão)</b><a href="#prioridades">Pedir a remoção dos 5 sites confirmados que ainda respondem</a><a href="#proativa">Ver as 2 páginas ativas sem scan público</a><a href="#detectar">Monitorar os padrões de nome e de título para achar os próximos</a><span class="dec"><b>Decisão pedida:</b> definir quem pede as remoções e quem monitora.</span></div></div></section>
+<section id="proativa" data-nav><div class="wrap"><div class="head row"><div><p class="eyebrow"><i>02</i> Busca proativa</p><h2>A busca proativa achou 8 hosts fora da lista inicial, e 2 estavam no ar sem scan público</h2><p class="sub">A lista inicial tinha 8 hosts, vindos de buscas por nome e de relatos. A variação de nome e os certificados não dependem de ninguém ter escaneado ou denunciado o site.</p></div><button type="button" class="evb" data-ev="proativa">Evidência</button></div><div class="card trio flush"><div><div class="num">5</div><h3>por variação de nome</h3><p>12 nomes consultados no DNS e 8 testados com um pedido de página em hospedagem gratuita. 2 devolveram página.</p></div><div><div class="num">2</div><h3>por impressão digital</h3><p>Títulos de página e caminhos dos kits, buscados em capturas públicas. Acha domínios sem a marca no nome.</p></div><div><div class="num">1</div><h3>por certificado emitido</h3><p>Registro público de certificados. Respondeu 1 de 2 padrões, e o certificado mais recente é de 25/06/2026.</p></div></div><div class="figrow gap"><p class="figtitle">As 2 páginas ativas sem scan público, abertas no navegador em 19/08/2026</p></div><div class="tw"><table id="highlight-tb"><thead><tr><th>Host</th><th>O que mostrava</th><th>Tipo de golpe</th><th>Hospedagem</th></tr></thead><tbody></tbody></table></div><details class="more"><summary><span>O que a busca achou e ficou fora da lista <small>2 endereços, com o motivo de cada um</small></span></summary><div class="db"><div class="tw short"><table class="plain" id="discarded-tb"><thead><tr><th>Endereço</th><th>Como apareceu</th><th>O que foi registrado</th><th>Por que ficou fora</th></tr></thead><tbody></tbody></table></div></div></details></div></section>
+<section id="radar" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>03</i> Radar dos hosts</p><h2>No centro do radar estão os confirmados que ainda respondem</h2><p class="sub">Cada ponto é um dos 16 hosts. Quanto mais perto do centro, mais forte a evidência. O setor mostra a hospedagem e a altura mostra o estado em 19/08/2026. As linhas ligam hosts da mesma família.</p></div><div class="filters" data-filters="radar"></div>
+<div class="radar"><div><div class="card stage" id="stage"><div class="ctl" id="ctl">
+<button type="button" data-c="in" aria-label="Aproximar">+</button><button type="button" data-c="out" aria-label="Afastar">−</button>
+<button type="button" data-c="top">Vista de cima</button><button type="button" data-c="spin" aria-pressed="true">Girar</button>
+<button type="button" data-c="mode">Ver em 2D</button></div></div><p class="hint" id="hint"></p></div>
+<aside class="card legend" aria-label="Legenda do radar"><h3>Como ler</h3>
+<dl id="lg-rings"><dt>Anel: evidência</dt></dl>
+<dl><dt>Altura: estado em 19/08</dt>
+<dd><span class="bar" style="height:26px;background:var(--warn)"></span>Responde</dd>
+<dd><span class="bar" style="height:14px;background:var(--ok)"></span>Desativado na plataforma</dd>
+<dd><span class="bar" style="height:5px"></span>Fora do ar ou não checado</dd></dl>
+<dl id="lg-sect"><dt>Setor: hospedagem dos 16</dt></dl>
+<p>Versão em tabela: <a href="#hosts">todos os hosts</a>.</p></aside></div></div></section>
+<section id="golpe" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>04</i> Como o golpe funciona</p><h2>Dos 9 sites, 3 miram quem vende e 2 miram quem compra</h2><p class="sub">O desenho mostra o roteiro de quem vende. Em 1 site só apareceu a página de disfarce, e o golpe em si não foi visto.</p></div><figure class="fig"><div class="scrollx"><div style="min-width:900px"><svg class="dg" viewBox="0 48 1120 212" role="img" aria-labelledby="flow-t flow-d" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-t">Fluxo do falso recebimento</title>
+<desc id="flow-d">A vítima anuncia, um falso comprador leva a conversa para um aplicativo de mensagem e envia um link. A página clonada leva a conta, os dados e uma taxa.</desc>
+<defs><marker id="flow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606A"/></marker>
+<marker id="flow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--warn-ink)"/></marker></defs>
+<text x="16" y="74" font-size="13" font-weight="700" style="fill:var(--accent-ink)">Dentro da plataforma</text>
+<line x1="16" y1="84" x2="192" y2="84" stroke-width="2" style="stroke:var(--accent)"/>
+<text x="228" y="74" font-size="13" font-weight="700" style="fill:var(--warn-ink)">Fora da plataforma</text>
+<text x="884" y="74" font-size="13" font-weight="700" style="fill:var(--warn-ink)">O golpista leva</text>
+<line x1="228" y1="84" x2="1104" y2="84" stroke-width="2" style="stroke:var(--warn)"/>
+<g fill="none" stroke="#57606A" stroke-width="1.5"><line x1="192" y1="150" x2="226" y2="150" marker-end="url(#flow-a)"/><line x1="404" y1="150" x2="438" y2="150" marker-end="url(#flow-a)"/><line x1="616" y1="150" x2="650" y2="150" marker-end="url(#flow-a)"/></g>
+<g fill="none" stroke-width="1.5" style="stroke:var(--warn-ink)"><path d="M828 140 H848 Q856 140 856 132 V126 Q856 118 864 118 H882" marker-end="url(#flow-b)"/><line x1="828" y1="170" x2="882" y2="170" marker-end="url(#flow-b)"/><path d="M828 200 H848 Q856 200 856 208 V214 Q856 222 864 222 H882" marker-end="url(#flow-b)"/></g>
+<g font-size="12">
+<rect x="16" y="104" width="176" height="110" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="32" y="130" font-weight="800" style="fill:var(--accent)">01</text><text x="32" y="156" font-size="15" font-weight="700" fill="#1F2328">Anúncio real</text><text x="32" y="180" fill="#57606A">Vítima anuncia um produto</text>
+<rect x="228" y="104" width="176" height="110" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="244" y="130" font-weight="800" style="fill:var(--accent)">02</text><text x="244" y="156" font-size="15" font-weight="700" fill="#1F2328">Falso comprador</text><text x="244" y="180" fill="#57606A">Leva a conversa para</text><text x="244" y="196" fill="#57606A">outro aplicativo</text>
+<rect x="440" y="104" width="176" height="110" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="456" y="130" font-weight="800" style="fill:var(--accent)">03</text><text x="456" y="156" font-size="15" font-weight="700" fill="#1F2328">Link de pagamento</text><text x="456" y="180" fill="#57606A">Chega por mensagem</text><text x="456" y="196" fill="#57606A">ou por e-mail falso</text>
+<rect x="652" y="104" width="176" height="110" rx="8" stroke-width="2" style="fill:var(--warn-tint);stroke:var(--warn)"/><text x="668" y="130" font-weight="800" style="fill:var(--warn-ink)">04</text><text x="668" y="156" font-size="15" font-weight="700" fill="#1F2328">Página clonada</text><text x="668" y="180" fill="#57606A">Cara da marca,</text><text x="668" y="196" fill="#57606A">endereço de outro site</text>
+<rect x="884" y="96" width="220" height="44" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="900" y="115" font-size="14" font-weight="700" fill="#1F2328">A conta</text><text x="900" y="132" fill="#57606A">E-mail e senha digitados</text>
+<rect x="884" y="148" width="220" height="44" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="900" y="167" font-size="14" font-weight="700" fill="#1F2328">Os dados</text><text x="900" y="184" fill="#57606A">Nome, documento e chave Pix</text>
+<rect x="884" y="200" width="220" height="44" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="900" y="219" font-size="14" font-weight="700" fill="#1F2328">O dinheiro</text><text x="900" y="236" fill="#57606A">"Taxa" paga por Pix</text>
+</g></svg>
+</div></div><figcaption>Fluxo de quem vende. Na variante de quem compra, um checkout falso leva direto ao Pix. <button type="button" class="evb" data-ev="fluxo">Evidência</button></figcaption></figure><div class="figrow gap"><p class="figtitle">O que cada um dos 9 sites confirmados mostrou</p><button type="button" class="evb" data-ev="types">Evidência</button></div><div class="card" id="types"></div></div></section>
+<section id="ativos" data-nav><div class="wrap"><div class="head row"><div><p class="eyebrow"><i>05</i> Ativos em 19/08</p><h2>6 hosts ativos, e 2 deles estão em subdomínios gratuitos</h2><p class="sub">São os 5 confirmados que respondem e 1 relatado. Ao todo, 9 dos 16 hosts devolvem alguma página em 19/08/2026.</p></div><span class="evgroup"><button type="button" class="evb" data-ev="state-on">Evidência do estado</button><button type="button" class="evb" data-ev="hosting-active">Evidência da hospedagem</button></span></div><div class="tw"><table id="active-tb"><thead><tr><th>Host</th><th>Evidência</th><th>O que foi visto</th><th>Hospedagem</th><th>Registrador</th><th>Registrado em</th></tr></thead><tbody></tbody></table></div><p class="note">Os endereços estão sem link, por segurança. Clique em uma linha para ver a evidência daquele host.</p></div></section>
+<section id="familias" data-nav><div class="wrap"><div class="head row"><div><p class="eyebrow"><i>06</i> Famílias</p><h2>Os sites se repetem em famílias, e a maior tem 3 endereços</h2><p class="sub">Família é um grupo de hosts com nome, layout, caminho ou hospedagem iguais. É uma leitura dos dados, sem prova de que cada família tem um único operador.</p></div><button type="button" class="evb" data-ev="families">Evidência</button></div><div class="card" id="fams"></div></div></section>
+<section id="infra" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>07</i> Infraestrutura</p><h2>HostGratis hospedou 3 dos 9 confirmados, e 6 dos 10 registros conhecidos são recentes</h2><p class="sub">6 dos 10 domínios com data de registro conhecida foram criados a partir de 10/06/2026.</p></div><figure class="fig"><div class="figrow"><p class="figtitle">Quando cada domínio foi registrado</p><button type="button" class="evb" data-ev="registration">Evidência</button></div><div class="scrollx"><div style="min-width:900px"><svg class="dg" viewBox="0 0 1120 234" role="img" aria-labelledby="tl-t tl-d"><title id="tl-t">Datas de registro dos domínios com data conhecida</title><desc id="tl-d">Uma linha por domínio, com um ponto na data de registro.</desc><rect x="420" y="34" width="672" height="186" fill="#EDF1FC"/><text x="372" y="28" text-anchor="middle" font-size="12" font-weight="600" fill="#57606A">antes</text><line x1="554" y1="34" x2="554" y2="220" stroke="#D2DCF7" stroke-width="1"/><text x="559" y="28" font-size="12" font-weight="700" fill="#1F2328">06/2026</text><line x1="746" y1="34" x2="746" y2="220" stroke="#D2DCF7" stroke-width="1"/><text x="751" y="28" font-size="12" font-weight="700" fill="#1F2328">07/2026</text><line x1="945" y1="34" x2="945" y2="220" stroke="#D2DCF7" stroke-width="1"/><text x="950" y="28" font-size="12" font-weight="700" fill="#1F2328">08/2026</text><line x1="1060" y1="34" x2="1060" y2="220" stroke="#874206" stroke-width="1.5" stroke-dasharray="4 3"/><text x="1054" y="232" text-anchor="end" font-size="11" font-weight="700" fill="#874206">19/08/2026, levantamento</text><line x1="336" y1="58" x2="1092" y2="58" stroke="#EEF0F4" stroke-width="1"/><text x="328" y="62" text-anchor="end" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" fill="#1F2328">suporte-acmepay.test</text><circle cx="605.6" cy="58" r="7" fill="#8994A9" stroke="#fff" stroke-width="2"/><text x="618.6" y="62" text-anchor="start" font-size="12" font-weight="700" fill="#1F2328">09/06</text><line x1="336" y1="80" x2="1092" y2="80" stroke="#EEF0F4" stroke-width="1"/><text x="328" y="84" text-anchor="end" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="600" fill="#122E7D">acmepay.entrega-expressa.example</text><circle cx="656.8" cy="80" r="7" fill="#1F4FD8" stroke="#fff" stroke-width="2"/><text x="669.8" y="84" text-anchor="start" font-size="12" font-weight="700" fill="#1F2328">17/06</text><line x1="336" y1="102" x2="1092" y2="102" stroke="#EEF0F4" stroke-width="1"/><text x="328" y="106" text-anchor="end" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" fill="#1F2328">acmepay-estorno.example</text><circle cx="740.0" cy="102" r="7" fill="#8994A9" stroke="#fff" stroke-width="2"/><text x="753.0" y="106" text-anchor="start" font-size="12" font-weight="700" fill="#1F2328">30/06</text><line x1="336" y1="124" x2="1092" y2="124" stroke="#EEF0F4" stroke-width="1"/><text x="328" y="128" text-anchor="end" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="600" fill="#122E7D">acmepay.pedido-online.example</text><circle cx="925.6" cy="124" r="7" fill="#1F4FD8" stroke="#fff" stroke-width="2"/><text x="912.6" y="128" text-anchor="end" font-size="12" font-weight="700" fill="#1F2328">29/07</text><text x="869.6" y="128" text-anchor="end" font-size="11" font-weight="700" fill="#874206">responde</text><line x1="336" y1="146" x2="1092" y2="146" stroke="#EEF0F4" stroke-width="1"/><text x="328" y="150" text-anchor="end" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" fill="#1F2328">painel-acmepay.example</text><circle cx="976.8" cy="146" r="7" fill="#8994A9" stroke="#fff" stroke-width="2"/><text x="963.8" y="150" text-anchor="end" font-size="12" font-weight="700" fill="#1F2328">06/08</text><text x="920.8" y="150" text-anchor="end" font-size="11" font-weight="700" fill="#874206">responde</text><line x1="336" y1="168" x2="1092" y2="168" stroke="#EEF0F4" stroke-width="1"/><text x="328" y="172" text-anchor="end" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" fill="#1F2328">acmepay.central-de-recebimentos.example</text><circle cx="1008.8" cy="168" r="7" fill="#8994A9" stroke="#fff" stroke-width="2"/><text x="995.8" y="172" text-anchor="end" font-size="12" font-weight="700" fill="#1F2328">11/08</text><text x="952.8" y="172" text-anchor="end" font-size="11" font-weight="700" fill="#874206">responde</text><line x1="336" y1="190" x2="1092" y2="190" stroke="#EEF0F4" stroke-width="1"/><text x="328" y="194" text-anchor="end" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" fill="#1F2328">acmepay.oferta-relampago.example</text><circle cx="1034.4" cy="190" r="7" fill="#8994A9" stroke="#fff" stroke-width="2"/><text x="1021.4" y="194" text-anchor="end" font-size="12" font-weight="700" fill="#1F2328">15/08</text><text x="978.4" y="194" text-anchor="end" font-size="11" font-weight="700" fill="#874206">responde</text></svg></div></div><figcaption>Base: 7 domínios com data de registro em consulta pública, convertida para GMT-3. Subdomínios gratuitos não têm data de registro. A coluna "antes" junta os registros anteriores à janela do gráfico.</figcaption></figure><div class="grid g2 gap16"><figure class="fig"><div class="figrow"><p class="figtitle">Onde os 9 confirmados estavam hospedados</p><button type="button" class="evb" data-ev="hosting">Evidência</button></div><svg class="dg" viewBox="0 0 560 160" role="img" aria-labelledby="hosp-t hosp-d"><title id="hosp-t">Onde os 9 confirmados estavam hospedados</title><desc id="hosp-d">Barras com a quantidade de hosts confirmados por plataforma de hospedagem.</desc><line x1="196" y1="10" x2="196" y2="152" stroke="#CBD2DC" stroke-width="1"/><text x="184" y="31" text-anchor="end" font-size="13" font-weight="700" fill="#1F2328">HostGratis</text><rect x="196" y="17" width="300" height="20" rx="3" fill="#1F4FD8"/><text x="506" y="32" font-size="14" font-weight="800" fill="#1F4FD8">3</text><text x="184" y="65" text-anchor="end" font-size="13" font-weight="500" fill="#1F2328">Cloudflare (proxy)</text><rect x="196" y="51" width="200" height="20" rx="3" fill="#C9CFDA"/><text x="406" y="66" font-size="14" font-weight="800" fill="#1F2328">2</text><text x="184" y="99" text-anchor="end" font-size="13" font-weight="500" fill="#1F2328">Rede B</text><rect x="196" y="85" width="200" height="20" rx="3" fill="#C9CFDA"/><text x="406" y="100" font-size="14" font-weight="800" fill="#1F2328">2</text><text x="184" y="133" text-anchor="end" font-size="13" font-weight="500" fill="#1F2328">Outros (1 host cada)</text><rect x="196" y="119" width="200" height="20" rx="3" fill="#C9CFDA"/><text x="406" y="134" font-size="14" font-weight="800" fill="#1F2328">2</text></svg><figcaption>Base: 9 hosts confirmados. A base de cada identificação está na evidência.</figcaption></figure><figure class="fig"><div class="figrow"><p class="figtitle">Quem registrou os 10 domínios com data conhecida</p><button type="button" class="evb" data-ev="registration">Evidência</button></div><svg class="dg" viewBox="0 0 560 126" role="img" aria-labelledby="reg-t reg-d"><title id="reg-t">Quem registrou os 10 domínios com data conhecida</title><desc id="reg-d">Barras com a quantidade de domínios por registrador.</desc><line x1="196" y1="10" x2="196" y2="118" stroke="#CBD2DC" stroke-width="1"/><text x="184" y="31" text-anchor="end" font-size="13" font-weight="700" fill="#1F2328">Registrador B</text><rect x="196" y="17" width="300" height="20" rx="3" fill="#1F4FD8"/><text x="506" y="32" font-size="14" font-weight="800" fill="#1F4FD8">4</text><text x="184" y="65" text-anchor="end" font-size="13" font-weight="500" fill="#1F2328">Registrador A</text><rect x="196" y="51" width="225" height="20" rx="3" fill="#C9CFDA"/><text x="431" y="66" font-size="14" font-weight="800" fill="#1F2328">3</text><text x="184" y="99" text-anchor="end" font-size="13" font-weight="500" fill="#1F2328">Registrador C</text><rect x="196" y="85" width="225" height="20" rx="3" fill="#C9CFDA"/><text x="431" y="100" font-size="14" font-weight="800" fill="#1F2328">3</text></svg><figcaption>Base: 10 domínios com consulta pública de registro (RDAP).</figcaption></figure></div></div></section>
+<section id="hosts" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>08</i> Todos os hosts</p><h2>Os 16 hosts, com evidência e estado de cada um</h2><p class="sub">Clique em uma linha para ver o que foi visto, a resposta bruta da checagem, o registro do domínio e as capturas. Datas em GMT-3.</p></div><div class="filters" data-filters="table"></div>
+<div class="tw"><table id="tb"><thead><tr><th><button type="button" data-sort="h" aria-sort="none">Host</button></th><th><button type="button" data-sort="g" aria-sort="ascending">Evidência</button></th><th><button type="button" data-sort="st" aria-sort="none">Estado em 19/08</button></th><th>Tipo de golpe</th><th><button type="button" data-sort="hosp" aria-sort="none">Hospedagem</button></th><th><button type="button" data-sort="criado" aria-sort="none">Registro</button></th><th><button type="button" data-sort="data" aria-sort="none">Última evidência</button></th></tr></thead><tbody></tbody></table>
+<div class="empty" id="empty" hidden>Nenhum host com esses filtros. <button class="btn" type="button" data-f="clear">Limpar filtros</button></div></div></div></section>
+<section id="detectar" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>09</i> Como detectar</p><h2>Os sites falsos repetem nomes e títulos de página</h2><p class="sub">Padrões observados nos 9 hosts confirmados.</p></div><div class="tw"><table class="plain sig"><thead><tr><th>Sinal</th><th>O que observar</th><th><span class="vh">Evidência</span></th></tr></thead><tbody><tr><td>Nome</td><td>A marca como subdomínio de um domínio genérico, e a marca com uma palavra extra em hospedagem gratuita.</td><td><button type="button" class="evb" data-ev="d-nome">Evidência</button></td></tr><tr><td>Título da página</td><td>"Confirme seu recebimento", "Acesse sua carteira" e "Painel do cliente" com o nome da marca.</td><td><button type="button" class="evb" data-ev="d-titulos">Evidência</button></td></tr><tr><td>Idade do domínio</td><td>6 dos 10 com data conhecida foram registrados a partir de 10/06/2026.</td><td><button type="button" class="evb" data-ev="registration">Evidência</button></td></tr></tbody></table></div></div></section>
+<section id="prioridades" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>10</i> Prioridades</p><h2>Sugestão: começar pela remoção dos 5 confirmados que ainda respondem</h2><p class="sub">As prioridades são sugestões a partir dos achados e não têm dono definido. Nenhum pedido de remoção foi enviado neste levantamento.</p></div><div class="card"><ol class="prios"><li><h3>Pedir a remoção dos 5 confirmados que respondem</h3><p>A tabela de <a href="#ativos">ativos</a> mostra a hospedagem e o registrador de cada um.</p></li><li><h3>Abrir em ambiente isolado o que não foi visto</h3><p>Primeiro o relatado que responde, depois os suspeitos.</p></li><li><h3>Repetir a busca de forma contínua</h3><p>A variação de nome acha endereços antes da primeira captura pública.</p></li></ol></div></div></section>
+<section id="aberto" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>11</i> Em aberto</p><h2>O que a busca ainda não cobre</h2><p class="sub">Limites conhecidos do levantamento.</p></div><div class="grid g2"><div class="card open"><h3>Evidência</h3><ul class="db flat"><li><b>Um relatado ativo não foi visto.</b> acmepay.oferta-relampago.example responde, mas a página do golpe não foi aberta. <span class="owner">sem dono</span></li><li><b>Um nome não pôde ser checado.</b> A consulta de DNS de acmepay-login.example falhou nas duas tentativas. <span class="owner">sem dono</span></li></ul></div><div class="card open"><h3>Cobertura</h3><ul class="db flat"><li><b>Certificados incompletos.</b> O registro público respondeu 1 de 2 padrões. <span class="owner">sem dono</span></li><li><b>Variações limitadas aos padrões listados.</b> Um nome fora das palavras configuradas não é achado. <span class="owner">sem dono</span></li><li><b>Impressão digital depende de captura.</b> Só acha páginas que alguém já escaneou em público. <span class="owner">sem dono</span></li></ul></div></div></div></section>
+<section id="fontes" data-nav><div class="wrap"><div class="head"><p class="eyebrow"><i>12</i> Fontes</p><h2>Fontes</h2></div><div class="card"><ul class="refs"><li><a href="https://scans.example/" target="_blank" rel="noopener noreferrer">Capturas públicas (serviço fictício da demonstração)</a></li><li><a href="https://relatos.example/" target="_blank" rel="noopener noreferrer">Relatos públicos (serviço fictício da demonstração)</a></li></ul></div></div></section>
+
+</main>
+<footer class="foot"><div class="wrap">Dados públicos. Checagem de disponibilidade em 19/08/2026, 10h40 (GMT-3). Datas em GMT-3.</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-labelledby="dw-t" aria-hidden="true">
+  <div class="dw-h"><button class="x" type="button" id="dw-x" aria-label="Fechar detalhe">×</button><div id="dw-p"></div><h3 id="dw-t"></h3></div>
+  <div class="dw-b" id="dw-b"></div>
+</aside>
+<div class="tip" id="tip" role="status"></div>
+<dialog class="evd" id="evd" aria-labelledby="evd-t"><div class="evd-h"><div><p>Evidência</p><h3 id="evd-t"></h3></div><button class="x" type="button" id="evd-x" aria-label="Fechar evidência">×</button></div><div class="evd-b" id="evd-b"></div></dialog>
+
+<script>
+(function(){
+'use strict';
+var DATA=[{"h":"acmepay-login.hostgratis.example","g":1,"st":"on","estado":"Responde com HTTP 200.","manual":false,"orig":"name","tipo":"login","visto":"Tela \"Acesse sua carteira\" com campos de e-mail e senha.","prova":"Aberto no navegador em 19/08/2026","aberto":true,"hosp":"HostGratis","hb":"Sufixo do endereço (hostgratis.example).","fam":"","free":true,"act":false,"hl":true,"ev":[],"nota":"","chk":{"dns":"192.0.2.11","ns":"ns1.hostgratis.example, ns2.hostgratis.example","code":"200","loc":"","srv":"HostGratis","xv":"","tt":"Acesse sua carteira - Acme Pay"},"shots":[{"c":"Tela de login aberta no navegador em 19/08/2026 (captura sintética)","src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNhcHR1cmEgc2ludMOpdGljYSBkZSB1bWEgdGVsYSBkZSBsb2dpbiI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjM0IiBmaWxsPSIjRTNFNkVDIi8+PHJlY3QgeD0iMTIiIHk9IjEwIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI0ZGRkZGRiIvPjx0ZXh0IHg9IjIwIiB5PSIyMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI5IiBmaWxsPSIjNTc2MDZBIj5hY21lcGF5LWxvZ2luLmhvc3RncmF0aXMuZXhhbXBsZTwvdGV4dD48dGV4dCB4PSIyMDAiIHk9Ijg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFGMjMyOCI+QWNlc3NlIHN1YSBjYXJ0ZWlyYTwvdGV4dD48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNDQkQyREMiPjxyZWN0IHg9IjkwIiB5PSIxMDYiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzAiIHJ4PSI1Ii8+PHJlY3QgeD0iOTAiIHk9IjE0NiIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMCIgcng9IjUiLz48L2c+PGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NzYwNkEiPjx0ZXh0IHg9IjEwMCIgeT0iMTI1Ij5FLW1haWw8L3RleHQ+PHRleHQgeD0iMTAwIiB5PSIxNjUiPlNlbmhhPC90ZXh0PjwvZz48cmVjdCB4PSI5MCIgeT0iMTkyIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjM0IiByeD0iNSIgZmlsbD0iIzFGMjMyOCIvPjx0ZXh0IHg9IjIwMCIgeT0iMjE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRkZGRiI+RW50cmFyPC90ZXh0Pjx0ZXh0IHg9IjIwMCIgeT0iMjg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzhGNDMwMCI+Q2FwdHVyYSBzaW50w6l0aWNhLCBkYWRvIGRlIGRlbW9uc3RyYcOnw6NvPC90ZXh0Pjwvc3ZnPgo="}],"reg":"","criado":"","rd":null,"regTxt":"não se aplica (subdomínio gratuito)","criadoTxt":"não se aplica","scan":null,"data":"2026-08-19","dlabel":"19/08/2026","fonte":"navegador","sect":"HostGratis"},{"h":"acmepay-saque.hostgratis.example","g":1,"st":"on","estado":"Responde com HTTP 200.","manual":false,"orig":"name","tipo":"seller","visto":"Formulário \"Confirme seu recebimento\" pede nome, CPF e chave Pix.","prova":"Aberto no navegador em 19/08/2026","aberto":true,"hosp":"HostGratis","hb":"Sufixo do endereço (hostgratis.example).","fam":"receive","free":true,"act":false,"hl":true,"ev":[],"nota":"","chk":{"dns":"192.0.2.10","ns":"ns1.hostgratis.example, ns2.hostgratis.example","code":"200","loc":"","srv":"HostGratis","xv":"","tt":"Confirme seu recebimento"},"shots":[{"c":"Formulário aberto no navegador em 19/08/2026 (captura sintética)","src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNhcHR1cmEgc2ludMOpdGljYSBkZSB1bSBmb3JtdWzDoXJpbyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjM0IiBmaWxsPSIjRTNFNkVDIi8+PHJlY3QgeD0iMTIiIHk9IjEwIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI0ZGRkZGRiIvPjx0ZXh0IHg9IjIwIiB5PSIyMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI5IiBmaWxsPSIjNTc2MDZBIj5hY21lcGF5LXNhcXVlLmhvc3RncmF0aXMuZXhhbXBsZTwvdGV4dD48dGV4dCB4PSIzMCIgeT0iNzIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMUYyMzI4Ij5Db25maXJtZSBzZXUgcmVjZWJpbWVudG88L3RleHQ+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQ0JEMkRDIj48cmVjdCB4PSIzMCIgeT0iOTIiIHdpZHRoPSIzNDAiIGhlaWdodD0iMzAiIHJ4PSI1Ii8+PHJlY3QgeD0iMzAiIHk9IjEzMiIgd2lkdGg9IjM0MCIgaGVpZ2h0PSIzMCIgcng9IjUiLz48cmVjdCB4PSIzMCIgeT0iMTcyIiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjMwIiByeD0iNSIvPjwvZz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU3NjA2QSI+PHRleHQgeD0iNDAiIHk9IjExMSI+Tm9tZSBjb21wbGV0bzwvdGV4dD48dGV4dCB4PSI0MCIgeT0iMTUxIj5DUEY8L3RleHQ+PHRleHQgeD0iNDAiIHk9IjE5MSI+Q2hhdmUgUGl4PC90ZXh0PjwvZz48cmVjdCB4PSIzMCIgeT0iMjE4IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjM0IiByeD0iNSIgZmlsbD0iIzFGMjMyOCIvPjx0ZXh0IHg9IjIwMCIgeT0iMjQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRkZGRiI+Q29udGludWFyPC90ZXh0Pjx0ZXh0IHg9IjIwMCIgeT0iMjg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzhGNDMwMCI+Q2FwdHVyYSBzaW50w6l0aWNhLCBkYWRvIGRlIGRlbW9uc3RyYcOnw6NvPC90ZXh0Pjwvc3ZnPgo="}],"reg":"","criado":"","rd":null,"regTxt":"não se aplica (subdomínio gratuito)","criadoTxt":"não se aplica","scan":null,"data":"2026-08-19","dlabel":"19/08/2026","fonte":"navegador","sect":"HostGratis"},{"h":"acmepay.central-de-recebimentos.example","g":1,"st":"on","estado":"Responde com HTTP 200.","manual":false,"orig":"fingerprint","tipo":"seller","visto":"Mesma página \"Confirme seu recebimento\", com cobrança de uma tarifa de cadastro.","prova":"Aberto no navegador em 19/08/2026 e captura de 17/08/2026","aberto":true,"hosp":"Cloudflare (proxy)","hb":"Cabeçalho de resposta \"server: cloudflare\" na checagem.","fam":"receive","free":false,"act":false,"hl":false,"ev":["https://scans.example/result/0193a001-0000-7000-8000-000000000001/"],"nota":"","chk":{"dns":"198.51.100.21","ns":"ns1.registrador-a.example, ns2.registrador-a.example","code":"200","loc":"","srv":"cloudflare","xv":"","tt":"Acme Pay - Confirme seu recebimento"},"shots":[],"reg":"Registrador A","criado":"2026-08-11","rd":{"d":"central-de-recebimentos.example","t":"11/08/2026, 00h09","reg":"Registrador A Ltda","ns":"ns1.registrador-a.example, ns2.registrador-a.example","k":"2026-08-11T00:09:12-03:00"},"regTxt":"Registrador A","criadoTxt":"11/08/2026","scan":{"id":"0193a001-0000-7000-8000-000000000001","title":"Acme Pay - Confirme seu recebimento","t":"17/08/2026, 10h02","ip":"198.51.100.21","asn":"EXAMPLE-NET-A","u":"https://scans.example/result/0193a001-0000-7000-8000-000000000001/"},"data":"2026-08-19","dlabel":"19/08/2026","fonte":"navegador","sect":"Cloudflare (proxy)"},{"h":"acmepay.pedido-online.example","g":2,"st":"on","estado":"Redireciona (HTTP 302) para acmepay.example/.","manual":false,"orig":"initial","tipo":"buyer","visto":"A raiz redireciona para o site oficial. A captura mostra um checkout em /entrega?codigo=.","prova":"Captura de 13/08/2026","aberto":false,"hosp":"Cloudflare (proxy)","hb":"Cabeçalho de resposta \"server: cloudflare\" na checagem.","fam":"track","free":false,"act":false,"hl":false,"ev":["https://scans.example/result/0193a001-0000-7000-8000-000000000002/"],"nota":"","chk":{"dns":"198.51.100.22","ns":"ns1.registrador-a.example, ns2.registrador-a.example","code":"302","loc":"https://acmepay.example/","srv":"cloudflare","xv":"","tt":""},"shots":[],"reg":"Registrador A","criado":"2026-07-29","rd":{"d":"pedido-online.example","t":"29/07/2026, 11h40","reg":"Registrador A Ltda","ns":"ns1.registrador-a.example, ns2.registrador-a.example","k":"2026-07-29T11:40:03-03:00"},"regTxt":"Registrador A","criadoTxt":"29/07/2026","scan":{"id":"0193a001-0000-7000-8000-000000000002","title":"Finalize sua compra | Acme Pay","t":"13/08/2026, 16h41","ip":"198.51.100.22","asn":"EXAMPLE-NET-A","u":"https://scans.example/result/0193a001-0000-7000-8000-000000000002/"},"data":"2026-08-13","dlabel":"13/08/2026","fonte":"captura de terceiros","sect":"Cloudflare (proxy)"},{"h":"painel-acmepay.example","g":2,"st":"on","estado":"Responde com HTTP 200.","manual":false,"orig":"initial","tipo":"login","visto":"Tela de login com o título \"Painel do cliente | Acme Pay\".","prova":"Captura de 15/08/2026","aberto":false,"hosp":"Rede B","hb":"Rede registrada na captura (EXAMPLE-NET-B).","fam":"","free":false,"act":false,"hl":false,"ev":["https://scans.example/result/0193a001-0000-7000-8000-000000000003/"],"nota":"","chk":{"dns":"203.0.113.40","ns":"ns1.registrador-b.example, ns2.registrador-b.example","code":"200","loc":"","srv":"nginx","xv":"","tt":"Painel do cliente | Acme Pay"},"shots":[],"reg":"Registrador B","criado":"2026-08-06","rd":{"d":"painel-acmepay.example","t":"06/08/2026, 19h15","reg":"Registrador B S.A.","ns":"ns1.registrador-b.example, ns2.registrador-b.example","k":"2026-08-06T19:15:44-03:00"},"regTxt":"Registrador B","criadoTxt":"06/08/2026","scan":{"id":"0193a001-0000-7000-8000-000000000003","title":"Painel do cliente | Acme Pay","t":"15/08/2026, 07h10","ip":"203.0.113.40","asn":"EXAMPLE-NET-B","u":"https://scans.example/result/0193a001-0000-7000-8000-000000000003/"},"data":"2026-08-15","dlabel":"15/08/2026","fonte":"captura de terceiros","sect":"Rede B"},{"h":"acmepay-estorno.example","g":3,"st":"off","estado":"Tem endereço no DNS, mas o pedido HTTPS falha (no-connection).","manual":false,"orig":"initial","tipo":"refund","visto":"Formulário de reembolso pede documento e chave Pix.","prova":"Captura de 12/07/2026","aberto":false,"hosp":"Rede B","hb":"Rede registrada na captura (EXAMPLE-NET-B).","fam":"","free":false,"act":false,"hl":false,"ev":["https://scans.example/result/0193a001-0000-7000-8000-000000000006/"],"nota":"","chk":{"dns":"203.0.113.41","ns":"ns1.registrador-b.example, ns2.registrador-b.example","code":"no-connection","loc":"","srv":"","xv":"ConnectionRefusedError","tt":""},"shots":[],"reg":"Registrador B","criado":"2026-06-30","rd":{"d":"acmepay-estorno.example","t":"30/06/2026, 15h33","reg":"Registrador B S.A.","ns":"ns1.registrador-b.example, ns2.registrador-b.example","k":"2026-06-30T15:33:10-03:00"},"regTxt":"Registrador B","criadoTxt":"30/06/2026","scan":{"id":"0193a001-0000-7000-8000-000000000006","title":"Estorno garantido | Acme Pay","t":"12/07/2026, 05h45","ip":"203.0.113.41","asn":"EXAMPLE-NET-B","u":"https://scans.example/result/0193a001-0000-7000-8000-000000000006/"},"data":"2026-07-12","dlabel":"12/07/2026","fonte":"captura de terceiros","sect":"Rede B"},{"h":"acmepay-lojista.hostgratis.example","g":3,"st":"down","estado":"HTTP 451 com o erro DEPLOYMENT_DISABLED da plataforma de hospedagem.","manual":false,"orig":"initial","tipo":"seller","visto":"Formulário \"Confirme seu recebimento\" na captura.","prova":"Captura de 09/08/2026","aberto":false,"hosp":"HostGratis","hb":"Sufixo do endereço (hostgratis.example).","fam":"receive","free":true,"act":false,"hl":false,"ev":["https://scans.example/result/0193a001-0000-7000-8000-000000000004/"],"nota":"","chk":{"dns":"192.0.2.12","ns":"ns1.hostgratis.example, ns2.hostgratis.example","code":"451","loc":"","srv":"HostGratis","xv":"DEPLOYMENT_DISABLED","tt":""},"shots":[],"reg":"","criado":"","rd":null,"regTxt":"não se aplica (subdomínio gratuito)","criadoTxt":"não se aplica","scan":{"id":"0193a001-0000-7000-8000-000000000004","title":"Confirme seu recebimento","t":"09/08/2026, 12h26","ip":"192.0.2.12","asn":"EXAMPLE-HOSTGRATIS","u":"https://scans.example/result/0193a001-0000-7000-8000-000000000004/"},"data":"2026-08-09","dlabel":"09/08/2026","fonte":"captura de terceiros","sect":"HostGratis"},{"h":"acmepay.entrega-expressa.example","g":3,"st":"off","estado":"Sem endereço no DNS público.","manual":false,"orig":"fingerprint","tipo":"buyer","visto":"Página \"Acompanhe sua entrega\" em /entrega?codigo=.","prova":"Captura de 24/06/2026","aberto":false,"hosp":"Rede A","hb":"Rede registrada na captura (EXAMPLE-NET-A).","fam":"track","free":false,"act":false,"hl":false,"ev":["https://scans.example/result/0193a001-0000-7000-8000-000000000005/"],"nota":"","chk":{"dns":"","ns":"ns1.registrador-a.example, ns2.registrador-a.example","code":"","loc":"","srv":"","xv":"NXDOMAIN","tt":""},"shots":[],"reg":"Registrador A","criado":"2026-06-17","rd":{"d":"entrega-expressa.example","t":"17/06/2026, 08h02","reg":"Registrador A Ltda","ns":"ns1.registrador-a.example, ns2.registrador-a.example","k":"2026-06-17T08:02:30-03:00"},"regTxt":"Registrador A","criadoTxt":"17/06/2026","scan":{"id":"0193a001-0000-7000-8000-000000000005","title":"Acompanhe sua entrega | Acme Pay","t":"24/06/2026, 09h00","ip":"198.51.100.30","asn":"EXAMPLE-NET-A","u":"https://scans.example/result/0193a001-0000-7000-8000-000000000005/"},"data":"2026-06-24","dlabel":"24/06/2026","fonte":"captura de terceiros","sect":"Outras plataformas"},{"h":"suporte-acmepay.test","g":3,"st":"down","estado":"Servidores de nome de domínio suspenso no registrador.","manual":false,"orig":"initial","tipo":"disguise","visto":"Página de manutenção com o logo da marca.","prova":"Captura de 14/06/2026","aberto":false,"hosp":"Rede C","hb":"Rede registrada na captura (EXAMPLE-NET-C).","fam":"","free":false,"act":false,"hl":false,"ev":["https://scans.example/result/0193a001-0000-7000-8000-000000000007/"],"nota":"","chk":{"dns":"","ns":"verification-hold.suspended.example","code":"","loc":"","srv":"","xv":"","tt":""},"shots":[],"reg":"Registrador C","criado":"2026-06-09","rd":{"d":"suporte-acmepay.test","t":"09/06/2026, 06h12","reg":"Registrador C","ns":"verification-hold.suspended.example","k":"2026-06-09T06:12:00-03:00"},"regTxt":"Registrador C","criadoTxt":"09/06/2026","scan":{"id":"0193a001-0000-7000-8000-000000000007","title":"Em manutenção | Acme Pay","t":"14/06/2026, 14h30","ip":"203.0.113.50","asn":"EXAMPLE-NET-C","u":"https://scans.example/result/0193a001-0000-7000-8000-000000000007/"},"data":"2026-06-14","dlabel":"14/06/2026","fonte":"captura de terceiros","sect":"Outras plataformas"},{"h":"acmepay-premios.example","g":4,"st":"off","estado":"Sem endereço no DNS público.","manual":false,"orig":"initial","tipo":"unknown","visto":"Citado em relato público como site de sorteio falso. Página não vista.","prova":"","aberto":false,"hosp":"","hb":"","fam":"","free":false,"act":false,"hl":false,"ev":["https://relatos.example/caso/0977"],"nota":"","chk":{"dns":"","ns":"","code":"","loc":"","srv":"","xv":"NXDOMAIN","tt":""},"shots":[],"reg":"","criado":"","rd":null,"regTxt":"sem dado","criadoTxt":"sem dado","scan":null,"data":"2026-05-22","dlabel":"22/05/2026","fonte":"relato público","sect":"Não identificada"},{"h":"acmepay.oferta-relampago.example","g":4,"st":"on","estado":"Responde com HTTP 200.","manual":false,"orig":"initial","tipo":"buyer","visto":"Relato público de compra paga por Pix e não entregue. Página não vista.","prova":"","aberto":false,"hosp":"Cloudflare (proxy)","hb":"Cabeçalho de resposta \"server: cloudflare\" na checagem.","fam":"","free":false,"act":true,"hl":false,"ev":["https://relatos.example/caso/1042"],"nota":"","chk":{"dns":"198.51.100.23","ns":"ns1.registrador-c.example, ns2.registrador-c.example","code":"200","loc":"","srv":"cloudflare","xv":"","tt":"Oferta relâmpago"},"shots":[],"reg":"Registrador C","criado":"2026-08-15","rd":{"d":"oferta-relampago.example","t":"15/08/2026, 22h20","reg":"Registrador C","ns":"ns1.registrador-c.example, ns2.registrador-c.example","k":"2026-08-15T22:20:55-03:00"},"regTxt":"Registrador C","criadoTxt":"15/08/2026","scan":null,"data":"2026-08-17","dlabel":"17/08/2026","fonte":"relato público","sect":"Cloudflare (proxy)"},{"h":"acme-pay.example","g":5,"st":"off","estado":"Sem endereço no DNS público.","manual":false,"orig":"certificate","tipo":"unknown","visto":"Nome em certificado emitido. Sem endereço no DNS.","prova":"","aberto":false,"hosp":"","hb":"","fam":"","free":false,"act":false,"hl":false,"ev":[],"nota":"","chk":{"dns":"","ns":"","code":"","loc":"","srv":"","xv":"NXDOMAIN","tt":""},"shots":[],"reg":"","criado":"","rd":null,"regTxt":"sem dado","criadoTxt":"sem dado","scan":null,"data":"2026-06-26","dlabel":"26/06/2026","fonte":"registro de certificados","sect":"Não identificada"},{"h":"acmepay-app.hostgratis.example","g":5,"st":"down","estado":"HTTP 404 com o erro DEPLOYMENT_NOT_FOUND da plataforma de hospedagem.","manual":false,"orig":"name","tipo":"unknown","visto":"Sem site publicado nesse endereço.","prova":"","aberto":false,"hosp":"HostGratis","hb":"Sufixo do endereço (hostgratis.example).","fam":"","free":true,"act":false,"hl":false,"ev":[],"nota":"","chk":{"dns":"192.0.2.13","ns":"ns1.hostgratis.example, ns2.hostgratis.example","code":"404","loc":"","srv":"HostGratis","xv":"DEPLOYMENT_NOT_FOUND","tt":""},"shots":[],"reg":"","criado":"","rd":null,"regTxt":"não se aplica (subdomínio gratuito)","criadoTxt":"não se aplica","scan":null,"data":"2026-08-19","dlabel":"19/08/2026","fonte":"checagem","sect":"HostGratis"},{"h":"acmepaybrasil.example","g":5,"st":"on","estado":"Responde com HTTP 200.","manual":false,"orig":"name","tipo":"unknown","visto":"Página de domínio à venda. Sem uso da marca além do nome.","prova":"","aberto":false,"hosp":"","hb":"","fam":"","free":false,"act":false,"hl":false,"ev":[],"nota":"","chk":{"dns":"203.0.113.42","ns":"ns1.estacionamento.example, ns2.estacionamento.example","code":"200","loc":"","srv":"nginx","xv":"","tt":"acmepaybrasil.example está à venda"},"shots":[],"reg":"Registrador B","criado":"2024-11-21","rd":{"d":"acmepaybrasil.example","t":"21/11/2024, 13h00","reg":"Registrador B S.A.","ns":"ns1.estacionamento.example, ns2.estacionamento.example","k":"2024-11-21T13:00:00-03:00"},"regTxt":"Registrador B","criadoTxt":"21/11/2024","scan":null,"data":"2026-08-19","dlabel":"19/08/2026","fonte":"checagem","sect":"Não identificada"},{"h":"acmepai.example","g":6,"st":"on","estado":"Responde com HTTP 200.","manual":false,"orig":"name","tipo":"unknown","visto":"Loja de materiais de construção com nome parecido. Não usa a marca.","prova":"","aberto":false,"hosp":"","hb":"","fam":"","free":false,"act":false,"hl":false,"ev":[],"nota":"","chk":{"dns":"203.0.113.44","ns":"ns1.registrador-c.example, ns2.registrador-c.example","code":"200","loc":"","srv":"Apache","xv":"","tt":"Acme Pai Materiais de Construção"},"shots":[],"reg":"Registrador C","criado":"2018-09-29","rd":{"d":"acmepai.example","t":"29/09/2018, 09h00","reg":"Registrador C","ns":"ns1.registrador-c.example, ns2.registrador-c.example","k":"2018-09-29T09:00:00-03:00"},"regTxt":"Registrador C","criadoTxt":"29/09/2018","scan":null,"data":"2026-08-19","dlabel":"19/08/2026","fonte":"checagem","sect":"Não identificada"},{"h":"acmepay-fans.example","g":6,"st":"on","estado":"Responde com HTTP 200.","manual":false,"orig":"initial","tipo":"unknown","visto":"Fórum de usuários, sem pedido de dados nem de pagamento.","prova":"","aberto":false,"hosp":"","hb":"","fam":"","free":false,"act":false,"hl":false,"ev":["https://scans.example/result/0193a001-0000-7000-8000-000000000008/"],"nota":"","chk":{"dns":"203.0.113.43","ns":"ns1.registrador-b.example, ns2.registrador-b.example","code":"200","loc":"","srv":"nginx","xv":"","tt":"Fórum de usuários Acme Pay"},"shots":[],"reg":"Registrador B","criado":"2024-02-10","rd":{"d":"acmepay-fans.example","t":"10/02/2024, 09h00","reg":"Registrador B S.A.","ns":"ns1.registrador-b.example, ns2.registrador-b.example","k":"2024-02-10T09:00:00-03:00"},"regTxt":"Registrador B","criadoTxt":"10/02/2024","scan":{"id":"0193a001-0000-7000-8000-000000000008","title":"Fórum de usuários Acme Pay","t":"21/07/2026, 08h11","ip":"203.0.113.43","asn":"EXAMPLE-NET-B","u":"https://scans.example/result/0193a001-0000-7000-8000-000000000008/"},"data":"2026-07-21","dlabel":"21/07/2026","fonte":"captura de terceiros","sect":"Não identificada"}];
+var CFG={"groups":{"1":{"n":"Aberto no navegador, com a marca","c":"#C2410C","t":"#FFE9DC","i":"#8A2C00","b":"#FFFFFF","conf":true},"2":{"n":"Ativo, golpe em captura","c":"#E8710A","t":"#FDF4EB","i":"#874206","b":"#1F2328","conf":true},"3":{"n":"Golpe em captura, fora do ar","c":"#1F4FD8","t":"#EDF1FC","i":"#122E7D","b":"#FFFFFF","conf":true},"4":{"n":"Relatado, sem captura","c":"#7492E7","t":"#EDF1FC","i":"#122E7D","b":"#1F2328","conf":false},"5":{"n":"Suspeito só pelo nome","c":"#6B7689","t":"#EEF0F4","i":"#3C4453","b":"#FFFFFF","conf":false},"6":{"n":"Descartado","c":"#B4BCC9","t":"#F5F6F8","i":"#57606A","b":"#1F2328","conf":false}},"origins":{"initial":"Lista inicial (busca por nome e relatos)","name":"Busca proativa: variação de nome","fingerprint":"Busca proativa: impressão digital no urlscan","certificate":"Busca proativa: certificado emitido"},"originBase":"initial","types":{"seller":{"n":"Falso recebimento ou taxa","d":"Quem vende é levado a \"receber\" o pagamento e paga uma taxa."},"buyer":{"n":"Checkout ou entrega falsa","d":"Quem compra paga por Pix um produto que não existe."},"login":{"n":"Roubo de login","d":"Clone da tela de entrada da conta."},"refund":{"n":"Falso reembolso","d":"Formulário pede documento e chave Pix para um reembolso."},"disguise":{"n":"Só disfarce, golpe não visto","d":"Página neutra com a marca, sem o golpe à vista."},"unknown":{"n":"Conteúdo não conferido","d":""}},"typeOrder":["seller","buyer","login","refund","disguise"],"families":{"receive":{"n":"Kit \"Confirme seu recebimento\"","d":"Mesmo título e mesmo formulário em três endereços."},"track":{"n":"Caminho /entrega?codigo=","d":"Dois domínios do mesmo registrador com a página de entrega no mesmo caminho."}},"sectors":["HostGratis","Cloudflare (proxy)","Rede B","Outras plataformas","Não identificada"],"hostsId":"hosts","labels":{"js_only_on":"Só os que respondem","js_type_all":"Tipo de golpe: todos","js_type_aria":"Tipo de golpe","js_hosting_all":"Hospedagem: todas","js_hosting_aria":"Hospedagem","js_origin_all":"Como foi achado: todos","js_origin_aria":"Como foi achado","js_origin_new":"Busca proativa (todas)","js_clear":"Limpar","js_count":"{a} de {b} hosts","js_search":"Buscar","js_search_ph":"host, hospedagem ou termo","js_unknown_hosting":"não identificada","js_registrar":"Registrador: ","js_seen":"O que foi visto","js_state_at":"Estado em 19/08/2026, 10h40 (GMT-3)","js_manual":"Classificação feita à mão, não derivada da resposta bruta.","js_note":"Observação","js_found_by":"Como foi achado","js_type":"Tipo de golpe","js_hosting":"Hospedagem","js_basis":"Base: ","js_registrar_dt":"Registrador","js_registered":"Registro do domínio","js_last":"Última evidência","js_family":"Família (leitura dos dados)","js_shots":"Capturas vistas","js_raw":"Resposta bruta em 19/08/2026, 10h40 (GMT-3)","js_dns":"DNS público","js_ns":"Servidores de nome","js_http":"HTTP","js_redirect":"Redireciona para","js_server":"Servidor","js_perror":"Erro da plataforma","js_title":"Título devolvido","js_scan":"Registro no urlscan","js_scan_title":"Título","js_scan_date":"Data (GMT-3)","js_no_title":"sem título","js_ip":"IP","js_net":"Rede","js_copy":"Copiar host","js_copy_cmd":"Copiar","js_copied":"Copiado","js_open_ev":"Abrir evidência em {host}","js_open_in":"Abrir em {host}","js_warn":"O host aparece como texto, sem link. Os botões abrem só a evidência em serviços de terceiros.","js_no_address":"sem endereço","js_no_answer":"sem resposta","js_no_request":"sem pedido","js_fam_hosts":"{n} hosts","js_fam_on1":"1 responde","js_fam_onN":"{n} respondem","js_fam_none":"nenhum responde","js_types_aria":"Divisão dos {n} sites confirmados por tipo","js_radar2d_aria":"Radar em 2D dos {n} hosts, por evidência e hospedagem","js_radar3d_aria":"Radar em 3D dos {n} hosts. Os mesmos dados estão na tabela.","js_hint3d":"Arraste para girar. Ctrl + rolagem aproxima. Passe o mouse para ver o host e clique para abrir o detalhe e os nomes da família.","js_hint2d":"Vista 2D. Clique em um ponto para abrir o detalhe.","js_hint2d_wait":"Vista 2D. A vista 3D aparece quando a biblioteca gráfica termina de carregar. Clique em um ponto para abrir o detalhe.","js_see_2d":"Ver em 2D","js_see_3d":"Ver em 3D","js_view_top":"Vista de cima","js_view_tilt":"Vista inclinada","js_tip_state":"{st} em 19/08.","js_tip_unknown":"Hospedagem não identificada"},"st":{"on":"Responde","down":"Desativado na plataforma","off":"Fora do ar","nc":"Não checado"},"theme":{"accent":"#1F4FD8","accent_soft":"#D2DCF7","accent_tint":"#EDF1FC","warn":"#E8710A","warn_tint":"#FDF4EB","rule2":"#CBD2DC","ink2":"#57606A"}};
+var EVD={"base":{"t":"Como a lista dos 16 hosts foi montada","items":[{"h":"Critério de entrada","p":["Entra na lista o endereço que usa a marca Acme Pay no nome ou na página e não pertence aos domínios oficiais."]},{"h":"Fonte da última evidência de cada host","table":{"cols":["Fonte da última evidência","Hosts"],"rows":[["captura de terceiros",7],["navegador",3],["checagem",3],["relato público",2],["registro de certificados",1]]}},{"h":"Buscas feitas no urlscan","table":{"cols":["Busca","Consulta enviada","Resultados devolvidos","Resultados existentes"],"rows":[["name-domain","task.domain:(acmepay* OR payacmepay* OR pay-acmepay*) AND NOT page.domain:(acmepay.example) AND date:>now-120d",6,6],["name-title","page.title:(\"Acme Pay\") AND NOT page.domain:(acmepay.example) AND date:>now-120d",5,5],["fingerprint-title-1","page.title:\"Confirme seu recebimento\" AND NOT page.domain:(acmepay.example) AND date:>now-120d",2,2],["fingerprint-path-1","task.url:\"/entrega?codigo=\" AND date:>now-120d",1,1]]}}]},"confirmed":{"t":"Os 9 hosts confirmados e a prova de cada um","items":[{"h":"Critério","p":["Confirmado é o host cuja página de golpe, ou um aviso de phishing sobre ela, foi vista no navegador ou em captura de terceiros. O detalhe de cada host tem a captura e os links."]},{"h":"Prova por host","table":{"cols":["Host","Prova","O que foi visto","Onde ver"],"rows":[["acmepay-login.hostgratis.example","Aberto no navegador em 19/08/2026","Tela \"Acesse sua carteira\" com campos de e-mail e senha.",[]],["acmepay-saque.hostgratis.example","Aberto no navegador em 19/08/2026","Formulário \"Confirme seu recebimento\" pede nome, CPF e chave Pix.",[]],["acmepay.central-de-recebimentos.example","Aberto no navegador em 19/08/2026 e captura de 17/08/2026","Mesma página \"Confirme seu recebimento\", com cobrança de uma tarifa de cadastro.",[{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000001/","l":"scans.example"}]],["acmepay.pedido-online.example","Captura de 13/08/2026","A raiz redireciona para o site oficial. A captura mostra um checkout em /entrega?codigo=.",[{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000002/","l":"scans.example"}]],["painel-acmepay.example","Captura de 15/08/2026","Tela de login com o título \"Painel do cliente | Acme Pay\".",[{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000003/","l":"scans.example"}]],["acmepay-estorno.example","Captura de 12/07/2026","Formulário de reembolso pede documento e chave Pix.",[{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000006/","l":"scans.example"}]],["acmepay-lojista.hostgratis.example","Captura de 09/08/2026","Formulário \"Confirme seu recebimento\" na captura.",[{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000004/","l":"scans.example"}]],["acmepay.entrega-expressa.example","Captura de 24/06/2026","Página \"Acompanhe sua entrega\" em /entrega?codigo=.",[{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000005/","l":"scans.example"}]],["suporte-acmepay.test","Captura de 14/06/2026","Página de manutenção com o logo da marca.",[{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000007/","l":"scans.example"}]]]}}]},"d-nome":{"t":"Hosts que seguem os padrões de nome","items":[{"h":"Confirmados achados por nome ou por impressão digital","table":{"cols":["Host","Evidência","Classificação","O que foi visto"],"rows":[["acmepay-login.hostgratis.example","1. Aberto no navegador, com a marca","Responde","Tela \"Acesse sua carteira\" com campos de e-mail e senha."],["acmepay-saque.hostgratis.example","1. Aberto no navegador, com a marca","Responde","Formulário \"Confirme seu recebimento\" pede nome, CPF e chave Pix."],["acmepay.central-de-recebimentos.example","1. Aberto no navegador, com a marca","Responde","Mesma página \"Confirme seu recebimento\", com cobrança de uma tarifa de cadastro."],["acmepay.entrega-expressa.example","3. Golpe em captura, fora do ar","Fora do ar","Página \"Acompanhe sua entrega\" em /entrega?codigo=."]]}}]},"d-titulos":{"t":"Título de página de cada host com captura","items":[{"h":"Título registrado na captura mais recente","table":{"cols":["Host","Título no urlscan","Data do scan","Scan"],"rows":[["acmepay.central-de-recebimentos.example","Acme Pay - Confirme seu recebimento","17/08/2026, 10h02",{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000001/","l":"scans.example"}],["acmepay.pedido-online.example","Finalize sua compra | Acme Pay","13/08/2026, 16h41",{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000002/","l":"scans.example"}],["painel-acmepay.example","Painel do cliente | Acme Pay","15/08/2026, 07h10",{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000003/","l":"scans.example"}],["acmepay-estorno.example","Estorno garantido | Acme Pay","12/07/2026, 05h45",{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000006/","l":"scans.example"}],["acmepay-lojista.hostgratis.example","Confirme seu recebimento","09/08/2026, 12h26",{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000004/","l":"scans.example"}],["acmepay.entrega-expressa.example","Acompanhe sua entrega | Acme Pay","24/06/2026, 09h00",{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000005/","l":"scans.example"}],["suporte-acmepay.test","Em manutenção | Acme Pay","14/06/2026, 14h30",{"u":"https://scans.example/result/0193a001-0000-7000-8000-000000000007/","l":"scans.example"}]]}}]},"families":{"t":"O que une cada família","items":[{"h":"Critério","p":["Os grupos são uma leitura dos dados, sem prova de que cada família tem um único operador. Cada linha diz qual traço os hosts têm em comum."]},{"h":"Famílias","table":{"cols":["Família","O que os hosts têm em comum","Hosts","Respondem"],"rows":[["Kit \"Confirme seu recebimento\"","Mesmo título de página na checagem e nas capturas.",3,2],["Caminho /entrega?codigo=","Mesmo caminho nas capturas e mesmos servidores de nome.",2,1]]}}]},"fluxo":{"t":"De onde vem cada passo do fluxo","items":[{"h":"Passos 01 a 03","p":["Descritos nos dois relatos públicos da lista."],"src":[["https://relatos.example/caso/1042","Abrir o relato 1042"],["https://relatos.example/caso/0977","Abrir o relato 0977"]]},{"h":"Passo 04","p":["Páginas abertas no navegador em 19/08/2026."],"shots":[{"c":"Formulário aberto no navegador em 19/08/2026 (captura sintética)","src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNhcHR1cmEgc2ludMOpdGljYSBkZSB1bSBmb3JtdWzDoXJpbyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjM0IiBmaWxsPSIjRTNFNkVDIi8+PHJlY3QgeD0iMTIiIHk9IjEwIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI0ZGRkZGRiIvPjx0ZXh0IHg9IjIwIiB5PSIyMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI5IiBmaWxsPSIjNTc2MDZBIj5hY21lcGF5LXNhcXVlLmhvc3RncmF0aXMuZXhhbXBsZTwvdGV4dD48dGV4dCB4PSIzMCIgeT0iNzIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMUYyMzI4Ij5Db25maXJtZSBzZXUgcmVjZWJpbWVudG88L3RleHQ+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQ0JEMkRDIj48cmVjdCB4PSIzMCIgeT0iOTIiIHdpZHRoPSIzNDAiIGhlaWdodD0iMzAiIHJ4PSI1Ii8+PHJlY3QgeD0iMzAiIHk9IjEzMiIgd2lkdGg9IjM0MCIgaGVpZ2h0PSIzMCIgcng9IjUiLz48cmVjdCB4PSIzMCIgeT0iMTcyIiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjMwIiByeD0iNSIvPjwvZz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU3NjA2QSI+PHRleHQgeD0iNDAiIHk9IjExMSI+Tm9tZSBjb21wbGV0bzwvdGV4dD48dGV4dCB4PSI0MCIgeT0iMTUxIj5DUEY8L3RleHQ+PHRleHQgeD0iNDAiIHk9IjE5MSI+Q2hhdmUgUGl4PC90ZXh0PjwvZz48cmVjdCB4PSIzMCIgeT0iMjE4IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjM0IiByeD0iNSIgZmlsbD0iIzFGMjMyOCIvPjx0ZXh0IHg9IjIwMCIgeT0iMjQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRkZGRiI+Q29udGludWFyPC90ZXh0Pjx0ZXh0IHg9IjIwMCIgeT0iMjg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzhGNDMwMCI+Q2FwdHVyYSBzaW50w6l0aWNhLCBkYWRvIGRlIGRlbW9uc3RyYcOnw6NvPC90ZXh0Pjwvc3ZnPgo="},{"c":"Tela de login aberta no navegador em 19/08/2026 (captura sintética)","src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNhcHR1cmEgc2ludMOpdGljYSBkZSB1bWEgdGVsYSBkZSBsb2dpbiI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjM0IiBmaWxsPSIjRTNFNkVDIi8+PHJlY3QgeD0iMTIiIHk9IjEwIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI0ZGRkZGRiIvPjx0ZXh0IHg9IjIwIiB5PSIyMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI5IiBmaWxsPSIjNTc2MDZBIj5hY21lcGF5LWxvZ2luLmhvc3RncmF0aXMuZXhhbXBsZTwvdGV4dD48dGV4dCB4PSIyMDAiIHk9Ijg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFGMjMyOCI+QWNlc3NlIHN1YSBjYXJ0ZWlyYTwvdGV4dD48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNDQkQyREMiPjxyZWN0IHg9IjkwIiB5PSIxMDYiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzAiIHJ4PSI1Ii8+PHJlY3QgeD0iOTAiIHk9IjE0NiIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMCIgcng9IjUiLz48L2c+PGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NzYwNkEiPjx0ZXh0IHg9IjEwMCIgeT0iMTI1Ij5FLW1haWw8L3RleHQ+PHRleHQgeD0iMTAwIiB5PSIxNjUiPlNlbmhhPC90ZXh0PjwvZz48cmVjdCB4PSI5MCIgeT0iMTkyIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjM0IiByeD0iNSIgZmlsbD0iIzFGMjMyOCIvPjx0ZXh0IHg9IjIwMCIgeT0iMjE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRkZGRiI+RW50cmFyPC90ZXh0Pjx0ZXh0IHg9IjIwMCIgeT0iMjg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzhGNDMwMCI+Q2FwdHVyYSBzaW50w6l0aWNhLCBkYWRvIGRlIGRlbW9uc3RyYcOnw6NvPC90ZXh0Pjwvc3ZnPgo="}]}]},"hosting":{"t":"Hospedagem dos 9 hosts confirmados","items":[{"h":"Como foi identificada","p":["A hospedagem vem do sufixo do endereço, do cabeçalho de resposta na checagem de 19/08/2026 ou da rede registrada em captura de terceiros. A coluna \"Base da identificação\" diz qual."]},{"h":"Host a host","table":{"cols":["Host","Hospedagem","Base da identificação","Registrador"],"rows":[["acmepay-login.hostgratis.example","HostGratis","Sufixo do endereço (hostgratis.example).","não se aplica (subdomínio gratuito)"],["acmepay-saque.hostgratis.example","HostGratis","Sufixo do endereço (hostgratis.example).","não se aplica (subdomínio gratuito)"],["acmepay.central-de-recebimentos.example","Cloudflare (proxy)","Cabeçalho de resposta \"server: cloudflare\" na checagem.","Registrador A Ltda"],["acmepay.pedido-online.example","Cloudflare (proxy)","Cabeçalho de resposta \"server: cloudflare\" na checagem.","Registrador A Ltda"],["painel-acmepay.example","Rede B","Rede registrada na captura (EXAMPLE-NET-B).","Registrador B S.A."],["acmepay-estorno.example","Rede B","Rede registrada na captura (EXAMPLE-NET-B).","Registrador B S.A."],["acmepay-lojista.hostgratis.example","HostGratis","Sufixo do endereço (hostgratis.example).","não se aplica (subdomínio gratuito)"],["acmepay.entrega-expressa.example","Rede A","Rede registrada na captura (EXAMPLE-NET-A).","Registrador A Ltda"],["suporte-acmepay.test","Rede C","Rede registrada na captura (EXAMPLE-NET-C).","Registrador C"]]}}]},"hosting-active":{"t":"Hospedagem e registrador dos 6 hosts ativos","items":[{"h":"Como foi identificada","p":["A hospedagem vem do sufixo do endereço, do cabeçalho de resposta na checagem de 19/08/2026 ou da rede registrada em captura de terceiros. A coluna \"Base da identificação\" diz qual."]},{"h":"Host a host","table":{"cols":["Host","Hospedagem","Base da identificação","Registrador"],"rows":[["acmepay-login.hostgratis.example","HostGratis","Sufixo do endereço (hostgratis.example).","não se aplica (subdomínio gratuito)"],["acmepay-saque.hostgratis.example","HostGratis","Sufixo do endereço (hostgratis.example).","não se aplica (subdomínio gratuito)"],["acmepay.central-de-recebimentos.example","Cloudflare (proxy)","Cabeçalho de resposta \"server: cloudflare\" na checagem.","Registrador A Ltda"],["acmepay.pedido-online.example","Cloudflare (proxy)","Cabeçalho de resposta \"server: cloudflare\" na checagem.","Registrador A Ltda"],["painel-acmepay.example","Rede B","Rede registrada na captura (EXAMPLE-NET-B).","Registrador B S.A."],["acmepay.oferta-relampago.example","Cloudflare (proxy)","Cabeçalho de resposta \"server: cloudflare\" na checagem.","Registrador C"]]}}]},"opened":{"t":"As 3 páginas abertas no navegador","items":[{"h":"acmepay-login.hostgratis.example","p":["Tela \"Acesse sua carteira\" com campos de e-mail e senha."],"shots":[{"c":"Tela de login aberta no navegador em 19/08/2026 (captura sintética)","src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNhcHR1cmEgc2ludMOpdGljYSBkZSB1bWEgdGVsYSBkZSBsb2dpbiI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjM0IiBmaWxsPSIjRTNFNkVDIi8+PHJlY3QgeD0iMTIiIHk9IjEwIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI0ZGRkZGRiIvPjx0ZXh0IHg9IjIwIiB5PSIyMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI5IiBmaWxsPSIjNTc2MDZBIj5hY21lcGF5LWxvZ2luLmhvc3RncmF0aXMuZXhhbXBsZTwvdGV4dD48dGV4dCB4PSIyMDAiIHk9Ijg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFGMjMyOCI+QWNlc3NlIHN1YSBjYXJ0ZWlyYTwvdGV4dD48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNDQkQyREMiPjxyZWN0IHg9IjkwIiB5PSIxMDYiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzAiIHJ4PSI1Ii8+PHJlY3QgeD0iOTAiIHk9IjE0NiIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIzMCIgcng9IjUiLz48L2c+PGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NzYwNkEiPjx0ZXh0IHg9IjEwMCIgeT0iMTI1Ij5FLW1haWw8L3RleHQ+PHRleHQgeD0iMTAwIiB5PSIxNjUiPlNlbmhhPC90ZXh0PjwvZz48cmVjdCB4PSI5MCIgeT0iMTkyIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjM0IiByeD0iNSIgZmlsbD0iIzFGMjMyOCIvPjx0ZXh0IHg9IjIwMCIgeT0iMjE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRkZGRiI+RW50cmFyPC90ZXh0Pjx0ZXh0IHg9IjIwMCIgeT0iMjg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzhGNDMwMCI+Q2FwdHVyYSBzaW50w6l0aWNhLCBkYWRvIGRlIGRlbW9uc3RyYcOnw6NvPC90ZXh0Pjwvc3ZnPgo="}]},{"h":"acmepay-saque.hostgratis.example","p":["Formulário \"Confirme seu recebimento\" pede nome, CPF e chave Pix."],"shots":[{"c":"Formulário aberto no navegador em 19/08/2026 (captura sintética)","src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNhcHR1cmEgc2ludMOpdGljYSBkZSB1bSBmb3JtdWzDoXJpbyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjM0IiBmaWxsPSIjRTNFNkVDIi8+PHJlY3QgeD0iMTIiIHk9IjEwIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI0ZGRkZGRiIvPjx0ZXh0IHg9IjIwIiB5PSIyMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI5IiBmaWxsPSIjNTc2MDZBIj5hY21lcGF5LXNhcXVlLmhvc3RncmF0aXMuZXhhbXBsZTwvdGV4dD48dGV4dCB4PSIzMCIgeT0iNzIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMUYyMzI4Ij5Db25maXJtZSBzZXUgcmVjZWJpbWVudG88L3RleHQ+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQ0JEMkRDIj48cmVjdCB4PSIzMCIgeT0iOTIiIHdpZHRoPSIzNDAiIGhlaWdodD0iMzAiIHJ4PSI1Ii8+PHJlY3QgeD0iMzAiIHk9IjEzMiIgd2lkdGg9IjM0MCIgaGVpZ2h0PSIzMCIgcng9IjUiLz48cmVjdCB4PSIzMCIgeT0iMTcyIiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjMwIiByeD0iNSIvPjwvZz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU3NjA2QSI+PHRleHQgeD0iNDAiIHk9IjExMSI+Tm9tZSBjb21wbGV0bzwvdGV4dD48dGV4dCB4PSI0MCIgeT0iMTUxIj5DUEY8L3RleHQ+PHRleHQgeD0iNDAiIHk9IjE5MSI+Q2hhdmUgUGl4PC90ZXh0PjwvZz48cmVjdCB4PSIzMCIgeT0iMjE4IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjM0IiByeD0iNSIgZmlsbD0iIzFGMjMyOCIvPjx0ZXh0IHg9IjIwMCIgeT0iMjQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0ZGRkZGRiI+Q29udGludWFyPC90ZXh0Pjx0ZXh0IHg9IjIwMCIgeT0iMjg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzhGNDMwMCI+Q2FwdHVyYSBzaW50w6l0aWNhLCBkYWRvIGRlIGRlbW9uc3RyYcOnw6NvPC90ZXh0Pjwvc3ZnPgo="}]},{"h":"acmepay.central-de-recebimentos.example","p":["Mesma página \"Confirme seu recebimento\", com cobrança de uma tarifa de cadastro."],"shots":[]}]},"proativa":{"t":"Como a busca proativa foi feita","items":[{"h":"Variação de nome","p":["12 nomes de domínio e 8 nomes em hospedagem gratuita foram gerados a partir das palavras configuradas. No DNS público, 2 domínios têm endereço, 1 existe sem endereço, 1 deu falha do servidor e 8 não existem. Dos 8 nomes em hospedagem gratuita, 2 devolveram página e 6 devolveram \"não encontrado\"."],"cmd":"python3 .agents/skills/brand-phishing-hunt/scripts/permute.py --brand brand.json --out cases/<caso>/evidence/raw\npython3 .agents/skills/brand-phishing-hunt/scripts/resolve.py --names cases/<caso>/evidence/raw/names-domains.txt --out cases/<caso>/evidence/raw/dns-domains.tsv\npython3 .agents/skills/brand-phishing-hunt/scripts/probe.py --hosts cases/<caso>/evidence/raw/names-freehost.txt --out cases/<caso>/evidence/raw/probe-freehost.tsv","table":{"cols":["Host","Evidência","Classificação","O que foi visto"],"rows":[["acmepay-login.hostgratis.example","1. Aberto no navegador, com a marca","Responde","Tela \"Acesse sua carteira\" com campos de e-mail e senha."],["acmepay-saque.hostgratis.example","1. Aberto no navegador, com a marca","Responde","Formulário \"Confirme seu recebimento\" pede nome, CPF e chave Pix."],["acmepay-app.hostgratis.example","5. Suspeito só pelo nome","Desativado na plataforma","Sem site publicado nesse endereço."],["acmepaybrasil.example","5. Suspeito só pelo nome","Responde","Página de domínio à venda. Sem uso da marca além do nome."],["acmepai.example","6. Descartado","Responde","Loja de materiais de construção com nome parecido. Não usa a marca."]]}},{"h":"Impressão digital","p":["Buscas por título de página e por caminho, sem depender do nome do domínio."],"table":{"cols":["Busca","Consulta enviada","Resultados devolvidos","Resultados existentes"],"rows":[["name-domain","task.domain:(acmepay* OR payacmepay* OR pay-acmepay*) AND NOT page.domain:(acmepay.example) AND date:>now-120d",6,6],["name-title","page.title:(\"Acme Pay\") AND NOT page.domain:(acmepay.example) AND date:>now-120d",5,5],["fingerprint-title-1","page.title:\"Confirme seu recebimento\" AND NOT page.domain:(acmepay.example) AND date:>now-120d",2,2],["fingerprint-path-1","task.url:\"/entrega?codigo=\" AND date:>now-120d",1,1]]}},{"h":"Certificado emitido","p":["2 padrões de nome foram enviados ao registro público de certificados. 1 respondeu, com 3 nomes. O certificado mais recente devolvido é de 25/06/2026."],"table":{"cols":["Host","Evidência","Classificação","O que foi visto"],"rows":[["acme-pay.example","5. Suspeito só pelo nome","Fora do ar","Nome em certificado emitido. Sem endereço no DNS."]]}}]},"registration":{"t":"Registro dos 10 domínios com data conhecida","items":[{"h":"Como foi obtido","p":["Consulta pública de registro de domínio (RDAP). O horário original é UTC e foi convertido para GMT-3. Subdomínios gratuitos e domínios sem resposta na consulta ficam sem data."],"cmd":"python3 .agents/skills/brand-phishing-hunt/scripts/rdap.py --hosts cases/<caso>/hosts.txt --out cases/<caso>/evidence/raw/rdap.tsv"},{"h":"Resposta de cada domínio","table":{"cols":["Host","Domínio consultado","Registrado em","Registrador","Servidores de nome"],"rows":[["acmepai.example","acmepai.example","29/09/2018, 09h00","Registrador C","ns1.registrador-c.example, ns2.registrador-c.example"],["acmepay-fans.example","acmepay-fans.example","10/02/2024, 09h00","Registrador B S.A.","ns1.registrador-b.example, ns2.registrador-b.example"],["acmepaybrasil.example","acmepaybrasil.example","21/11/2024, 13h00","Registrador B S.A.","ns1.estacionamento.example, ns2.estacionamento.example"],["suporte-acmepay.test","suporte-acmepay.test","09/06/2026, 06h12","Registrador C","verification-hold.suspended.example"],["acmepay.entrega-expressa.example","entrega-expressa.example","17/06/2026, 08h02","Registrador A Ltda","ns1.registrador-a.example, ns2.registrador-a.example"],["acmepay-estorno.example","acmepay-estorno.example","30/06/2026, 15h33","Registrador B S.A.","ns1.registrador-b.example, ns2.registrador-b.example"],["acmepay.pedido-online.example","pedido-online.example","29/07/2026, 11h40","Registrador A Ltda","ns1.registrador-a.example, ns2.registrador-a.example"],["painel-acmepay.example","painel-acmepay.example","06/08/2026, 19h15","Registrador B S.A.","ns1.registrador-b.example, ns2.registrador-b.example"],["acmepay.central-de-recebimentos.example","central-de-recebimentos.example","11/08/2026, 00h09","Registrador A Ltda","ns1.registrador-a.example, ns2.registrador-a.example"],["acmepay.oferta-relampago.example","oferta-relampago.example","15/08/2026, 22h20","Registrador C","ns1.registrador-c.example, ns2.registrador-c.example"]]}},{"h":"Contas","p":["6 dos 10 foram registrados a partir de 10/06/2026. Por registrador: Registrador B 4, Registrador A 3, Registrador C 3."]}]},"state-confirmed":{"t":"Estado dos 9 confirmados em 19/08/2026","items":[{"h":"Como foi medido","p":["Para cada host, uma consulta de DNS em resolvedor público e um único pedido HTTPS da página inicial, em 19/08/2026, 10h40 (GMT-3). A tabela traz o código, o servidor e o título devolvidos. Redirecionamentos são registrados, não seguidos."],"cmd":"python3 .agents/skills/brand-phishing-hunt/scripts/probe.py --hosts cases/<caso>/hosts.txt --out cases/<caso>/evidence/raw/check.tsv"},{"h":"Como cada resposta foi classificada","ul":["Responde: o servidor devolve uma página ou um redirecionamento.","Desativado na plataforma: erro da hospedagem que indica publicação removida ou bloqueada, ou DNS suspenso no registrador.","Fora do ar: sem endereço no DNS público ou conexão que falha.","Não checado: a consulta de DNS não completou."]},{"h":"Resposta bruta de cada host","table":{"cols":["Host","Classificação","DNS público","HTTP","Redireciona para","Servidor","Erro da plataforma","Título devolvido"],"rows":[["acmepay-login.hostgratis.example","Responde","192.0.2.11","200","","HostGratis","","Acesse sua carteira - Acme Pay"],["acmepay-saque.hostgratis.example","Responde","192.0.2.10","200","","HostGratis","","Confirme seu recebimento"],["acmepay.central-de-recebimentos.example","Responde","198.51.100.21","200","","cloudflare","","Acme Pay - Confirme seu recebimento"],["acmepay.pedido-online.example","Responde","198.51.100.22","302","https://acmepay.example/","cloudflare","",""],["painel-acmepay.example","Responde","203.0.113.40","200","","nginx","","Painel do cliente | Acme Pay"],["acmepay-estorno.example","Fora do ar","203.0.113.41","no-connection","","","ConnectionRefusedError",""],["acmepay-lojista.hostgratis.example","Desativado na plataforma","192.0.2.12","451","","HostGratis","DEPLOYMENT_DISABLED",""],["acmepay.entrega-expressa.example","Fora do ar","sem endereço","sem pedido","","","NXDOMAIN",""],["suporte-acmepay.test","Desativado na plataforma","sem endereço","sem pedido","","","",""]]}}]},"state-on":{"t":"Os 9 hosts que respondem em 19/08/2026","items":[{"h":"Como foi medido","p":["Para cada host, uma consulta de DNS em resolvedor público e um único pedido HTTPS da página inicial, em 19/08/2026, 10h40 (GMT-3). A tabela traz o código, o servidor e o título devolvidos. Redirecionamentos são registrados, não seguidos."],"cmd":"python3 .agents/skills/brand-phishing-hunt/scripts/probe.py --hosts cases/<caso>/hosts.txt --out cases/<caso>/evidence/raw/check.tsv"},{"h":"Como cada resposta foi classificada","ul":["Responde: o servidor devolve uma página ou um redirecionamento.","Desativado na plataforma: erro da hospedagem que indica publicação removida ou bloqueada, ou DNS suspenso no registrador.","Fora do ar: sem endereço no DNS público ou conexão que falha.","Não checado: a consulta de DNS não completou."]},{"h":"Resposta bruta de cada host","table":{"cols":["Host","Classificação","DNS público","HTTP","Redireciona para","Servidor","Erro da plataforma","Título devolvido"],"rows":[["acmepay-login.hostgratis.example","Responde","192.0.2.11","200","","HostGratis","","Acesse sua carteira - Acme Pay"],["acmepay-saque.hostgratis.example","Responde","192.0.2.10","200","","HostGratis","","Confirme seu recebimento"],["acmepay.central-de-recebimentos.example","Responde","198.51.100.21","200","","cloudflare","","Acme Pay - Confirme seu recebimento"],["acmepay.pedido-online.example","Responde","198.51.100.22","302","https://acmepay.example/","cloudflare","",""],["painel-acmepay.example","Responde","203.0.113.40","200","","nginx","","Painel do cliente | Acme Pay"],["acmepay.oferta-relampago.example","Responde","198.51.100.23","200","","cloudflare","","Oferta relâmpago"],["acmepaybrasil.example","Responde","203.0.113.42","200","","nginx","","acmepaybrasil.example está à venda"],["acmepai.example","Responde","203.0.113.44","200","","Apache","","Acme Pai Materiais de Construção"],["acmepay-fans.example","Responde","203.0.113.43","200","","nginx","","Fórum de usuários Acme Pay"]]}}]},"types":{"t":"O que cada site confirmado mostrou","items":[{"h":"Como foi classificado","p":["O tipo vem do conteúdo visto na captura ou no navegador. Quando só apareceu uma página de disfarce ou um aviso de phishing, o golpe em si não foi visto."]},{"h":"Tipo por host","table":{"cols":["Host","Tipo","O que foi visto"],"rows":[["acmepay.pedido-online.example","Checkout ou entrega falsa","A raiz redireciona para o site oficial. A captura mostra um checkout em /entrega?codigo=."],["acmepay.entrega-expressa.example","Checkout ou entrega falsa","Página \"Acompanhe sua entrega\" em /entrega?codigo=."],["suporte-acmepay.test","Só disfarce, golpe não visto","Página de manutenção com o logo da marca."],["acmepay-login.hostgratis.example","Roubo de login","Tela \"Acesse sua carteira\" com campos de e-mail e senha."],["painel-acmepay.example","Roubo de login","Tela de login com o título \"Painel do cliente | Acme Pay\"."],["acmepay-estorno.example","Falso reembolso","Formulário de reembolso pede documento e chave Pix."],["acmepay-saque.hostgratis.example","Falso recebimento ou taxa","Formulário \"Confirme seu recebimento\" pede nome, CPF e chave Pix."],["acmepay.central-de-recebimentos.example","Falso recebimento ou taxa","Mesma página \"Confirme seu recebimento\", com cobrança de uma tarifa de cadastro."],["acmepay-lojista.hostgratis.example","Falso recebimento ou taxa","Formulário \"Confirme seu recebimento\" na captura."]]}}]}};
+var DESC=[{"host":"acmepa.example","via":"Variação de nome","seen":"Existe no DNS, sem endereço","why":"Nome sem site."},{"host":"acmepay-login.example","via":"Variação de nome","seen":"Falha do servidor de DNS nas duas tentativas","why":"Não foi possível checar. Fica em aberto."}];
+var G=CFG.groups,ORIG=CFG.origins,TIPO=CFG.types,FAM=CFG.families,SECT=CFG.sectors,L=CFG.labels,ST=CFG.st,TH=CFG.theme;
+var GIDS=Object.keys(G).map(Number).sort(function(a,b){return a-b;}),NG=GIDS.length;
+var byHost={};DATA.forEach(function(d){byHost[d.h]=d;});
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function norm(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
+function fmt(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o[k];});}
+function hostOf(u){return u.replace(/^https?:\/\//,'').split('/')[0].replace(/^www\.|^api\./,'');}
+function pill(g){var x=G[g];return '<span class="pill" style="background:'+x.t+';color:'+x.i+';border-color:'+x.c+'55"><i style="background:'+x.c+'"></i>'+g+'. '+esc(x.n)+'</span>';}
+function stb(st){return '<span class="st '+st+'"><i></i>'+esc(ST[st])+'</span>';}
+function hbtn(d){return '<button type="button" class="hbtn" data-open="'+esc(d.h)+'"><i style="background:'+G[d.g].c+'"></i>'+esc(d.h)+'</button>';}
+function rowbtn(d){return '<td class="h"><button type="button" class="rowbtn">'+esc(d.h)+'</button></td>';}
+function shotsHtml(list){return list&&list.length?'<div class="shots">'+list.map(function(s){return '<figure><img alt="'+esc(s.c)+'" src="'+s.src+'"><figcaption>'+esc(s.c)+'</figcaption></figure>';}).join('')+'</div>':'';}
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- state and filters ---------- */
+var state={q:'',groups:{},on:false,tipo:'',hosp:'',orig:'',sel:null,sort:{k:'g',dir:1}};
+function hay(d){return d._hay||(d._hay=norm([d.h,d.visto,d.estado,d.hosp,d.reg,d.fonte,ORIG[d.orig],G[d.g].n,TIPO[d.tipo].n,ST[d.st],d.fam?FAM[d.fam].n:''].join(' ')));}
+function anyGroup(){for(var k in state.groups){if(state.groups[k])return true;}return false;}
+function match(d){
+  if(anyGroup()&&!state.groups[d.g])return false;
+  if(state.on&&d.st!=='on')return false;
+  if(state.tipo&&d.tipo!==state.tipo)return false;
+  if(state.hosp&&d.sect!==state.hosp)return false;
+  if(state.orig&&(state.orig==='*new'?d.orig===CFG.originBase:d.orig!==state.orig))return false;
+  if(state.q&&hay(d).indexOf(norm(state.q))<0)return false;
+  return true;
+}
+function countG(g){return DATA.filter(function(d){return d.g===g;}).length;}
+function renderFilters(){
+  $$('[data-filters]').forEach(function(el){
+    var isTable=el.getAttribute('data-filters')==='table',h='';
+    if(isTable)h+='<label class="flabel inline">'+esc(L.js_search)+' <input type="search" data-f="q" placeholder="'+esc(L.js_search_ph)+'" value="'+esc(state.q)+'"></label>';
+    GIDS.forEach(function(g){h+='<button type="button" class="chip" data-f="g" data-v="'+g+'" aria-pressed="'+(!!state.groups[g])+'"><i style="background:'+G[g].c+'"></i>'+g+'. '+esc(G[g].n)+' <b>'+countG(g)+'</b></button>';});
+    h+='<button type="button" class="chip onf" data-f="on" aria-pressed="'+state.on+'"><i style="background:var(--warn)"></i>'+esc(L.js_only_on)+'</button>';
+    h+='<select data-f="tipo" aria-label="'+esc(L.js_type_aria)+'"><option value="">'+esc(L.js_type_all)+'</option>'+Object.keys(TIPO).map(function(k){return '<option value="'+esc(k)+'"'+(state.tipo===k?' selected':'')+'>'+esc(TIPO[k].n)+'</option>';}).join('')+'</select>';
+    h+='<select data-f="hosp" aria-label="'+esc(L.js_hosting_aria)+'"><option value="">'+esc(L.js_hosting_all)+'</option>'+SECT.map(function(k){return '<option'+(state.hosp===k?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select>';
+    h+='<select data-f="orig" aria-label="'+esc(L.js_origin_aria)+'"><option value="">'+esc(L.js_origin_all)+'</option><option value="*new"'+(state.orig==='*new'?' selected':'')+'>'+esc(L.js_origin_new)+'</option>'+Object.keys(ORIG).map(function(k){return '<option value="'+esc(k)+'"'+(state.orig===k?' selected':'')+'>'+esc(ORIG[k])+'</option>';}).join('')+'</select>';
+    h+='<button type="button" class="clear" data-f="clear">'+esc(L.js_clear)+'</button><span class="count" data-count></span>';
+    el.innerHTML=h;
+  });
+}
+function apply(skipFilters){
+  var list=DATA.filter(match);
+  if(!skipFilters)renderFilters();
+  $$('[data-count]').forEach(function(e){e.textContent=fmt(L.js_count,{a:list.length,b:DATA.length});});
+  renderTable(list);
+  if(radar)radar.update();
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-f]');
+  if(t&&t.tagName==='BUTTON'){
+    var f=t.getAttribute('data-f');
+    if(f==='g'){var v=+t.getAttribute('data-v');state.groups[v]=!state.groups[v];}
+    else if(f==='on'){state.on=!state.on;}
+    else if(f==='clear'){state.q='';state.groups={};state.on=false;state.tipo='';state.hosp='';state.orig='';$('#railq').value='';}
+    apply();return;
+  }
+  var hb=e.target.closest('[data-open]');
+  if(hb){openDrawer(hb.getAttribute('data-open'));}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t.getAttribute)return;
+  var f=t.getAttribute('data-f');
+  if(f==='tipo'||f==='hosp'||f==='orig'){state[f]=t.value;apply();}
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.getAttribute&&t.getAttribute('data-f')==='q'){state.q=t.value;$('#railq').value=t.value;apply(true);}
+  if(t.id==='railq'){state.q=t.value;var q=$('[data-f="q"]');if(q)q.value=t.value;apply(true);}
+});
+$('#railq').addEventListener('keydown',function(e){if(e.key==='Enter'){location.hash='#'+CFG.hostsId;}});
+
+/* ---------- table ---------- */
+var STO={on:0,down:1,off:2,nc:3};
+function renderTable(list){
+  var k=state.sort.k,dir=state.sort.dir;
+  list=list.slice().sort(function(a,b){
+    var x=a[k],y=b[k];
+    if(k==='st'){x=STO[x];y=STO[y];}
+    if(k==='criado'||k==='data'||k==='hosp'){if(!x&&y)return 1;if(x&&!y)return -1;}
+    if(x<y)return -dir;if(x>y)return dir;
+    return a.g-b.g||(a.h<b.h?-1:1);
+  });
+  $('#tb tbody').innerHTML=list.map(function(d){
+    return '<tr data-open="'+esc(d.h)+'"'+(state.sel===d.h?' class="sel"':'')+'>'+rowbtn(d)+
+      '<td>'+pill(d.g)+'</td><td>'+stb(d.st)+'</td><td>'+esc(TIPO[d.tipo].n)+'</td>'+
+      '<td>'+(d.hosp?esc(d.hosp):'<span class="s">'+esc(L.js_unknown_hosting)+'</span>')+(d.reg?'<span class="s">'+esc(L.js_registrar)+esc(d.reg)+'</span>':'')+'</td>'+
+      '<td>'+(d.criado?'<span class="n">'+esc(d.criadoTxt)+'</span>':'<span class="s">'+esc(d.criadoTxt)+'</span>')+'</td>'+
+      '<td><span class="n">'+esc(d.dlabel)+'</span><span class="s">'+esc(d.fonte)+'</span></td></tr>';
+  }).join('');
+  $('#empty').hidden=list.length>0;
+}
+$('#tb thead').addEventListener('click',function(e){
+  var b=e.target.closest('[data-sort]');if(!b)return;
+  var k=b.getAttribute('data-sort');
+  state.sort.dir=state.sort.k===k?-state.sort.dir:1;state.sort.k=k;
+  $$('#tb [data-sort]').forEach(function(x){x.setAttribute('aria-sort',x===b?(state.sort.dir>0?'ascending':'descending'):'none');});
+  renderTable(DATA.filter(match));
+});
+
+/* ---------- drawer ---------- */
+var lastFocus=null;
+function raw(dt,dd){return dd?'<dt>'+esc(dt)+'</dt><dd>'+esc(dd)+'</dd>':'';}
+function openDrawer(h){
+  var d=byHost[h];if(!d)return;
+  lastFocus=document.activeElement;
+  state.sel=h;
+  $('#dw-p').innerHTML=pill(d.g)+' '+stb(d.st);
+  $('#dw-t').textContent=d.h;
+  var sib=d.fam?DATA.filter(function(x){return x.fam===d.fam&&x.h!==d.h;}):[];
+  var ev=d.ev.map(function(u){return '<a class="btn" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(fmt(L.js_open_ev,{host:hostOf(u)}))+'</a>';}).join('');
+  var c=d.chk;
+  $('#dw-b').innerHTML=
+    '<div class="box"><b>'+esc(L.js_seen)+'</b>'+esc(d.visto)+'</div>'+
+    '<div class="box"><b>'+esc(L.js_state_at)+'</b>'+esc(d.estado)+(d.manual?'<span class="s">'+esc(L.js_manual)+'</span>':'')+'</div>'+
+    (d.nota?'<div class="box"><b>'+esc(L.js_note)+'</b>'+esc(d.nota)+'</div>':'')+
+    '<dl><dt>'+esc(L.js_found_by)+'</dt><dd>'+esc(ORIG[d.orig])+'</dd><dt>'+esc(L.js_type)+'</dt><dd>'+esc(TIPO[d.tipo].n)+'</dd>'+
+    '<dt>'+esc(L.js_hosting)+'</dt><dd>'+(d.hosp?esc(d.hosp)+'<span class="s">'+esc(L.js_basis)+esc(d.hb)+'</span>':esc(L.js_unknown_hosting))+'</dd>'+
+    '<dt>'+esc(L.js_registrar_dt)+'</dt><dd>'+esc(d.rd?d.rd.reg:d.regTxt)+'</dd>'+
+    '<dt>'+esc(L.js_registered)+'</dt><dd>'+esc(d.rd?d.rd.t:d.criadoTxt)+'</dd>'+
+    '<dt>'+esc(L.js_last)+'</dt><dd>'+esc(d.dlabel)+(d.fonte?', '+esc(d.fonte):'')+'</dd></dl>'+
+    (d.fam?'<div class="box"><b>'+esc(L.js_family)+'</b>'+esc(FAM[d.fam].n)+'. '+esc(FAM[d.fam].d)+(sib.length?'<div class="mem top">'+sib.map(hbtn).join('')+'</div>':'')+'</div>':'')+
+    (d.shots.length?'<div class="box"><b>'+esc(L.js_shots)+'</b>'+shotsHtml(d.shots)+'</div>':'')+
+    '<div class="box"><b>'+esc(L.js_raw)+'</b><dl class="raw"><dt>'+esc(L.js_dns)+'</dt><dd>'+esc(c.dns||L.js_no_address)+'</dd><dt>'+esc(L.js_ns)+'</dt><dd>'+esc(c.ns||L.js_no_answer)+'</dd><dt>'+esc(L.js_http)+'</dt><dd>'+esc(c.dns?c.code:L.js_no_request)+'</dd>'+
+      raw(L.js_redirect,c.loc)+raw(L.js_server,c.srv)+raw(L.js_perror,c.xv)+raw(L.js_title,c.tt)+'</dl></div>'+
+    (d.scan?'<div class="box"><b>'+esc(L.js_scan)+'</b><dl class="raw"><dt>'+esc(L.js_scan_title)+'</dt><dd>'+esc(d.scan.title||L.js_no_title)+'</dd><dt>'+esc(L.js_scan_date)+'</dt><dd>'+esc(d.scan.t)+'</dd>'+raw(L.js_ip,d.scan.ip)+raw(L.js_net,d.scan.asn)+'</dl></div>':'')+
+    '<div class="btns"><button class="btn pri" type="button" id="dw-copy">'+esc(L.js_copy)+'</button>'+ev+'</div>'+
+    '<p class="warn">'+esc(L.js_warn)+'</p>';
+  $('#dw-copy').addEventListener('click',function(){copy(d.h,this);});
+  $('#drawer').classList.add('show');$('#drawer').setAttribute('aria-hidden','false');$('#scrim').classList.add('show');
+  $('#dw-x').focus();
+  $$('#tb tbody tr').forEach(function(r){r.classList.toggle('sel',r.getAttribute('data-open')===h);});
+  if(radar)radar.update();
+}
+function closeDrawer(){
+  if(!$('#drawer').classList.contains('show'))return;
+  $('#drawer').classList.remove('show');$('#drawer').setAttribute('aria-hidden','true');$('#scrim').classList.remove('show');
+  state.sel=null;$$('#tb tbody tr.sel').forEach(function(r){r.classList.remove('sel');});
+  if(radar)radar.update();
+  if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true});}catch(e){}
+}
+$('#dw-x').addEventListener('click',closeDrawer);$('#scrim').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+function copy(text,btn){
+  function done(){var o=btn.textContent;btn.textContent=L.js_copied;setTimeout(function(){btn.textContent=o;},1400);}
+  function legacy(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,legacy);}else legacy();
+}
+
+/* ---------- blocks filled from the data ---------- */
+(function(){
+  var el=$('#active-tb tbody');
+  if(el)el.innerHTML=DATA.filter(function(d){return d.st==='on'&&(G[d.g].conf||d.act);}).map(function(d){
+    return '<tr data-open="'+esc(d.h)+'">'+rowbtn(d)+'<td>'+pill(d.g)+'</td><td>'+esc(d.visto)+'</td><td>'+esc(d.hosp||L.js_unknown_hosting)+'</td><td>'+esc(d.regTxt)+'</td><td class="n">'+esc(d.criadoTxt)+'</td></tr>';
+  }).join('');
+  el=$('#highlight-tb tbody');
+  if(el)el.innerHTML=DATA.filter(function(d){return d.hl;}).map(function(d){
+    return '<tr data-open="'+esc(d.h)+'">'+rowbtn(d)+'<td>'+esc(d.visto)+'</td><td>'+esc(TIPO[d.tipo].n)+'</td><td>'+esc(d.hosp||L.js_unknown_hosting)+'</td></tr>';
+  }).join('');
+  el=$('#discarded-tb tbody');
+  if(el)el.innerHTML=DESC.map(function(x){return '<tr><td class="h">'+esc(x.host)+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.seen)+'</td><td>'+esc(x.why)+'</td></tr>';}).join('');
+  el=$('#types');
+  if(el){
+    var conf=DATA.filter(function(d){return G[d.g].conf;}),keys=CFG.typeOrder;
+    var cnt=keys.map(function(k){return conf.filter(function(d){return d.tipo===k;}).length;});
+    el.innerHTML='<div class="segbar" role="img" aria-label="'+esc(fmt(L.js_types_aria,{n:conf.length}))+'">'+keys.map(function(k,i){return '<span class="seg s'+Math.min(i,5)+'" style="flex:'+cnt[i]+'">'+cnt[i]+'</span>';}).join('')+'</div><ul class="seglist">'+keys.map(function(k,i){return '<li><b class="s'+Math.min(i,5)+'">'+cnt[i]+'</b><span><strong>'+esc(TIPO[k].n)+'</strong>'+esc(TIPO[k].d)+'</span></li>';}).join('')+'</ul>';
+  }
+  el=$('#fams');
+  if(el)el.innerHTML=Object.keys(FAM).map(function(k){
+    var m=DATA.filter(function(d){return d.fam===k;}),on=m.filter(function(d){return d.st==='on';}).length;
+    return '<div class="famrow"><div><h3>'+esc(FAM[k].n)+'</h3><p class="cnt">'+esc(fmt(L.js_fam_hosts,{n:m.length}))+', '+esc(on===0?L.js_fam_none:on===1?L.js_fam_on1:fmt(L.js_fam_onN,{n:on}))+'</p></div><div><p>'+esc(FAM[k].d)+'</p><div class="mem">'+m.map(hbtn).join('')+'</div></div></div>';
+  }).join('');
+  var lr=$('#lg-rings'),ls=$('#lg-sect');
+  if(lr)GIDS.forEach(function(g){lr.insertAdjacentHTML('beforeend','<dd><i style="background:'+G[g].c+';color:'+G[g].b+'">'+g+'</i>'+esc(G[g].n)+'<em>'+countG(g)+'</em></dd>');});
+  if(ls)SECT.forEach(function(s){var n=DATA.filter(function(d){return d.sect===s;}).length;ls.insertAdjacentHTML('beforeend','<dd>'+esc(s)+'<em>'+n+'</em></dd>');});
+})();
+
+/* ---------- radar layout shared by 3D and 2D ---------- */
+var RB=[0];GIDS.forEach(function(g,i){RB.push(NG===1?11.4:2.9+(11.4-2.9)*i/(NG-1));});
+var RMAX=RB[NG];
+var POS=(function(){
+  var cells={},pos={};
+  DATA.forEach(function(d){var k=d.g+'|'+SECT.indexOf(d.sect);(cells[k]=cells[k]||[]).push(d);});
+  Object.keys(cells).forEach(function(k){
+    var list=cells[k],p=k.split('|'),g=+p[0],s=+p[1];
+    var span=2*Math.PI/SECT.length,a0=s*span,pad=span*(g===1?0.05:0.13),r0=RB[g-1],r1=RB[g];
+    var rows=Math.max(1,Math.ceil(list.length/6)),per=Math.ceil(list.length/rows);
+    list.forEach(function(d,i){
+      var row=Math.floor(i/per),col=i%per,n=row===rows-1?list.length-per*row:per;
+      var a=a0+pad+(col+0.5)*(span-2*pad)/n;
+      var r=rows===1?(r0+r1)/2:r0+(r1-r0)*(0.16+0.68*row/(rows-1));
+      if(g===1)r=rows===1?2.2:1.2+1.3*row/(rows-1);
+      pos[d.h]={a:a,r:r,x:r*Math.cos(a),z:r*Math.sin(a),y:{on:2.5,down:1.15,off:0.3,nc:0.3}[d.st]};
+    });
+  });
+  return pos;
+})();
+var FAMLINKS=(function(){
+  var out=[];
+  Object.keys(FAM).forEach(function(k){
+    var m=DATA.filter(function(d){return d.fam===k;}).sort(function(a,b){return POS[a.h].a-POS[b.h].a||a.g-b.g;});
+    for(var i=0;i<m.length-1;i++)out.push({f:k,a:m[i],b:m[i+1]});
+  });
+  return out;
+})();
+function vis(d){
+  if(!match(d))return 0.06;
+  if(!state.sel)return 1;
+  var s=byHost[state.sel];
+  return (d.h===state.sel||(s.fam&&d.fam===s.fam))?1:0.22;
+}
+function big(d){return d.st==='on'&&(G[d.g].conf||d.act);}
+var tip=$('#tip');
+function showTip(d,x,y){
+  tip.innerHTML='<b>'+esc(d.h)+'</b><span>'+d.g+'. '+esc(G[d.g].n)+'</span><span>'+esc(fmt(L.js_tip_state,{st:ST[d.st]}))+' '+esc(d.hosp||L.js_tip_unknown)+'</span>';
+  var w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x+14))+'px';
+  tip.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y+14))+'px';
+  tip.classList.add('show');
+}
+function hideTip(){tip.classList.remove('show');}
+
+/* ---------- 2D radar (fallback and optional view) ---------- */
+function make2D(stage){
+  var NS='http://www.w3.org/2000/svg',R=RMAX;
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('class','r2d');svg.setAttribute('viewBox',(-R-6)+' '+(-R-2)+' '+(2*R+12)+' '+(2*R+4));
+  svg.setAttribute('role','img');svg.setAttribute('aria-label',fmt(L.js_radar2d_aria,{n:DATA.length}));
+  var h='',g;
+  for(g=NG;g>=1;g--){h+='<circle r="'+RB[g]+'" fill="'+(g===1?TH.warn_tint:(g%2?TH.accent_tint:'#FFFFFF'))+'" stroke="'+TH.accent_soft+'" stroke-width="0.04"/>';}
+  SECT.forEach(function(s,i){var a=i*2*Math.PI/SECT.length;h+='<line x1="0" y1="0" x2="'+(R*Math.cos(a)).toFixed(2)+'" y2="'+(R*Math.sin(a)).toFixed(2)+'" stroke="'+TH.rule2+'" stroke-width="0.04"/>';
+    var am=a+Math.PI/SECT.length,lx=(R+0.9)*Math.cos(am),ly=(R+0.9)*Math.sin(am);
+    h+='<text x="'+lx.toFixed(2)+'" y="'+ly.toFixed(2)+'" font-size="0.62" font-weight="700" fill="'+TH.ink2+'" text-anchor="'+(Math.abs(lx)<3?'middle':(lx>0?'start':'end'))+'" dominant-baseline="middle">'+esc(s)+'</text>';});
+  for(g=1;g<=NG;g++){var rm=g===1?0:(RB[g-1]+RB[g])/2;h+='<circle cx="'+rm.toFixed(2)+'" cy="0" r="0.42" fill="'+G[g].c+'"/><text x="'+rm.toFixed(2)+'" y="0.05" font-size="0.5" font-weight="800" fill="'+G[g].b+'" text-anchor="middle" dominant-baseline="middle">'+g+'</text>';}
+  FAMLINKS.forEach(function(l,i){var a=POS[l.a.h],b=POS[l.b.h];h+='<line class="fl" data-i="'+i+'" x1="'+a.x.toFixed(2)+'" y1="'+a.z.toFixed(2)+'" x2="'+b.x.toFixed(2)+'" y2="'+b.z.toFixed(2)+'" stroke="'+TH.accent+'" stroke-width="0.06" opacity="0.3"/>';});
+  DATA.forEach(function(d){var p=POS[d.h],bg=big(d),r=bg?0.32:{on:0.24,down:0.25,off:0.2,nc:0.2}[d.st];
+    h+='<g class="nd" data-h="'+esc(d.h)+'">'+(bg?'<circle cx="'+p.x.toFixed(2)+'" cy="'+p.z.toFixed(2)+'" r="'+(r+0.17)+'" fill="none" stroke="'+G[d.g].c+'" stroke-width="0.07"/>':'')+
+      '<circle cx="'+p.x.toFixed(2)+'" cy="'+p.z.toFixed(2)+'" r="'+r+'" fill="'+(d.st==='off'||d.st==='nc'?'#fff':G[d.g].c)+'" stroke="'+G[d.g].c+'" stroke-width="0.09"/></g>';});
+  svg.innerHTML=h;stage.insertBefore(svg,stage.firstChild);
+  svg.addEventListener('click',function(e){var n=e.target.closest('.nd');if(n)openDrawer(n.getAttribute('data-h'));});
+  svg.addEventListener('mousemove',function(e){var n=e.target.closest('.nd');if(n)showTip(byHost[n.getAttribute('data-h')],e.clientX,e.clientY);else hideTip();});
+  svg.addEventListener('mouseleave',hideTip);
+  return {kind:'2d',el:svg,update:function(){
+    $$('.nd',svg).forEach(function(n){n.style.opacity=vis(byHost[n.getAttribute('data-h')]);});
+    var s=state.sel&&byHost[state.sel];
+    $$('.fl',svg).forEach(function(n){var l=FAMLINKS[+n.getAttribute('data-i')];var ok=match(l.a)&&match(l.b);n.style.opacity=!ok?0:(s&&s.fam===l.f?0.95:(s?0.08:0.3));n.setAttribute('stroke-width',s&&s.fam===l.f?0.12:0.06);});
+  },destroy:function(){svg.remove();},cmd:function(){}};
+}
+
+/* ---------- 3D radar ---------- */
+function make3D(stage){
+  var T=window.THREE;if(!T)return null;
+  var renderer;
+  try{renderer=new T.WebGLRenderer({antialias:true,alpha:true});}catch(e){return null;}
+  if(!renderer.getContext())return null;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=T.sRGBEncoding;
+  var cv=renderer.domElement;cv.setAttribute('aria-label',fmt(L.js_radar3d_aria,{n:DATA.length}));cv.setAttribute('role','img');
+  stage.insertBefore(cv,stage.firstChild);
+  var scene=new T.Scene();
+  function C(h){return new T.Color(h).convertSRGBToLinear();}
+  var cam=new T.PerspectiveCamera(36,1,0.1,200);
+  scene.add(new T.AmbientLight(0xffffff,0.9));
+  var dl=new T.DirectionalLight(0xffffff,0.55);dl.position.set(8,18,10);scene.add(dl);
+  var dl2=new T.DirectionalLight(0xffffff,0.3);dl2.position.set(-10,8,-6);scene.add(dl2);
+  var R=RMAX,g,i;
+  for(g=NG;g>=1;g--){
+    var geo=g===1?new T.CircleGeometry(RB[1],72):new T.RingGeometry(RB[g-1],RB[g],96);
+    var m=new T.Mesh(geo,new T.MeshBasicMaterial({color:C(g===1?TH.warn_tint:(g%2?TH.accent_tint:'#FFFFFF')),side:T.DoubleSide}));
+    m.rotation.x=-Math.PI/2;m.position.y=-0.02;scene.add(m);
+    var pts=[];for(i=0;i<=128;i++){var a=i/128*Math.PI*2;pts.push(new T.Vector3(RB[g]*Math.cos(a),0,RB[g]*Math.sin(a)));}
+    scene.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:C(g===1?TH.warn:TH.accent_soft)})));
+  }
+  SECT.forEach(function(s,i){var a=i*2*Math.PI/SECT.length;
+    scene.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,0.005,0),new T.Vector3(R*Math.cos(a),0.005,R*Math.sin(a))]),new T.LineBasicMaterial({color:C(TH.rule2)})));});
+  var nodes=[],meshes=[],pulses=[];
+  var sphere=new T.SphereGeometry(1,28,20);
+  DATA.forEach(function(d){
+    var p=POS[d.h],col=C(G[d.g].c),bg=big(d),rad=bg?0.34:{on:0.24,down:0.25,off:0.19,nc:0.19}[d.st];
+    var hollow=d.st==='off'||d.st==='nc';
+    var mat=new T.MeshStandardMaterial({color:hollow?C(G[d.g].c).lerp(new T.Color(1,1,1),0.5):col,roughness:0.42,metalness:0.05,transparent:true});
+    var me=new T.Mesh(sphere,mat);me.scale.setScalar(rad);me.position.set(p.x,p.y,p.z);me.userData.d=d;scene.add(me);
+    var stem=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(p.x,0,p.z),new T.Vector3(p.x,p.y,p.z)]),new T.LineBasicMaterial({color:col,transparent:true,opacity:0.55}));scene.add(stem);
+    var foot=new T.Mesh(new T.CircleGeometry(0.11,20),new T.MeshBasicMaterial({color:col,transparent:true}));foot.rotation.x=-Math.PI/2;foot.position.set(p.x,0.012,p.z);scene.add(foot);
+    var n={d:d,mesh:me,stem:stem,foot:foot,rad:rad};
+    if(bg){var pr=new T.Mesh(new T.RingGeometry(0.36,0.44,40),new T.MeshBasicMaterial({color:col,transparent:true,opacity:0.6,side:T.DoubleSide}));pr.rotation.x=-Math.PI/2;pr.position.set(p.x,0.02,p.z);scene.add(pr);n.pulse=pr;pulses.push(n);}
+    nodes.push(n);meshes.push(me);
+  });
+  var arcs=FAMLINKS.map(function(l){
+    var a=POS[l.a.h],b=POS[l.b.h];
+    var mid=new T.Vector3((a.x+b.x)/2,Math.max(a.y,b.y)+1.3,(a.z+b.z)/2);
+    var curve=new T.QuadraticBezierCurve3(new T.Vector3(a.x,a.y,a.z),mid,new T.Vector3(b.x,b.y,b.z));
+    var line=new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(28)),new T.LineBasicMaterial({color:C(TH.accent),transparent:true,opacity:0.28}));
+    scene.add(line);return {l:l,line:line};
+  });
+  var labels=[];
+  function addLabel(cls,html,v,style){var e=document.createElement('div');e.className='lab '+cls;e.innerHTML=html;if(style)e.setAttribute('style',style);stage.appendChild(e);labels.push({e:e,v:v,cls:cls});return e;}
+  SECT.forEach(function(s,i){var a=(i+0.5)*2*Math.PI/SECT.length;addLabel('sec',esc(s),new T.Vector3((R+1.1)*Math.cos(a),0,(R+1.1)*Math.sin(a)));});
+  for(g=1;g<=NG;g++){var rm=g===1?0:(RB[g-1]+RB[g])/2;addLabel('ring',String(g),new T.Vector3(rm,0.02,0),'background:'+G[g].c+';color:'+G[g].b);}
+  var lead=document.createElementNS('http://www.w3.org/2000/svg','svg');lead.setAttribute('class','lead');lead.setAttribute('aria-hidden','true');stage.appendChild(lead);
+  nodes.forEach(function(n){var p=POS[n.d.h];n.label=addLabel('nd',esc(n.d.h),new T.Vector3(p.x,p.y,p.z));var LB=labels[labels.length-1];LB.node=n;
+    LB.line=document.createElementNS('http://www.w3.org/2000/svg','line');LB.line.setAttribute('stroke','#8994A9');LB.line.setAttribute('stroke-width','1');lead.appendChild(LB.line);});
+  var view={theta:0.9,phi:0.95,rad:40,tTheta:0.9,tPhi:0.95,tRad:40,spin:!reduce,fit:40};
+  var target=new T.Vector3(0,0.2,0);
+  function place(){
+    view.theta+=(view.tTheta-view.theta)*0.14;view.phi+=(view.tPhi-view.phi)*0.14;view.rad+=(view.tRad-view.rad)*0.14;
+    cam.position.set(target.x+view.rad*Math.sin(view.phi)*Math.cos(view.theta),target.y+view.rad*Math.cos(view.phi),target.z+view.rad*Math.sin(view.phi)*Math.sin(view.theta));
+    cam.lookAt(target);
+  }
+  var W=1,H=1;
+  function resize(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();labels.forEach(function(LB){LB.w=0;LB.h=0;});
+    var fit=Math.max(30,(R+2.6)/(Math.tan(18*Math.PI/180)*cam.aspect))*1.1;view.tRad*=fit/view.fit;view.fit=fit;}
+  var ro=window.ResizeObserver?new ResizeObserver(resize):null;if(ro)ro.observe(stage);else window.addEventListener('resize',resize);resize();
+  var ray=new T.Raycaster(),mouse=new T.Vector2(),down=null,moved=0;
+  function pick(e){var r=cv.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(mouse,cam);
+    var hit=ray.intersectObjects(meshes.filter(function(m){return m.material.opacity>0.15;}));return hit.length?hit[0].object.userData.d:null;}
+  cv.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY};moved=0;cv.classList.add('drag');try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+  cv.addEventListener('pointermove',function(e){
+    if(down){var dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);down={x:e.clientX,y:e.clientY};
+      if(moved>4){view.spin=false;syncSpin();view.tTheta+=dx*0.008;view.tPhi=Math.max(0.12,Math.min(1.42,view.tPhi-dy*0.006));hideTip();}
+      return;}
+    var d=pick(e);cv.style.cursor=d?'pointer':'grab';if(d)showTip(d,e.clientX,e.clientY);else hideTip();
+  });
+  cv.addEventListener('pointerup',function(e){cv.classList.remove('drag');if(down&&moved<=4){var d=pick(e);if(d)openDrawer(d.h);}down=null;});
+  cv.addEventListener('pointerleave',function(){hideTip();});
+  cv.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();view.tRad=Math.max(view.fit*0.4,Math.min(view.fit*1.4,view.tRad*(1+Math.sign(e.deltaY)*0.08)));},{passive:false});
+  function syncSpin(){var b=$('[data-c="spin"]');if(b)b.setAttribute('aria-pressed',String(view.spin));}
+  function cmd(c){
+    if(c==='in')view.tRad=Math.max(view.fit*0.4,view.tRad*0.84);
+    if(c==='out')view.tRad=Math.min(view.fit*1.4,view.tRad*1.18);
+    if(c==='top'){var top=view.tPhi<0.3;view.tPhi=top?0.95:0.13;view.tRad=top?view.fit:Math.max(view.fit,(R+1.8)/Math.tan(18*Math.PI/180));view.spin=false;syncSpin();var b=$('[data-c="top"]');if(b)b.textContent=top?L.js_view_top:L.js_view_tilt;}
+    if(c==='spin'){view.spin=!view.spin;syncSpin();}
+  }
+  function update(){
+    var s=state.sel&&byHost[state.sel];
+    nodes.forEach(function(n){var o=vis(n.d);n.mesh.material.opacity=o;n.stem.material.opacity=0.55*o;n.foot.material.opacity=o;
+      n.target=(state.sel===n.d.h?1.55:1)*n.rad;if(n.pulse)n.pulse.visible=o>0.5;});
+    arcs.forEach(function(a){var ok=match(a.l.a)&&match(a.l.b);a.line.visible=ok;a.line.material.opacity=s&&s.fam===a.l.f?0.95:(s?0.07:0.28);});
+    if(s){view.spin=false;syncSpin();}
+  }
+  var raf=0,running=false,last=0,tmp=new T.Vector3();
+  function frame(t){
+    raf=requestAnimationFrame(frame);
+    var dt=Math.min(0.05,(t-last)/1000||0);last=t;
+    if(view.spin&&!down)view.tTheta+=dt*0.07;
+    place();
+    nodes.forEach(function(n){var s=n.mesh.scale.x;n.mesh.scale.setScalar(s+((n.target||n.rad)-s)*0.2);});
+    if(!reduce)pulses.forEach(function(n,i){var k=((t/1600)+i*0.23)%1;n.pulse.scale.setScalar(1+k*1.6);n.pulse.material.opacity=0.6*(1-k)*n.mesh.material.opacity;});
+    renderer.render(scene,cam);
+    var nd=[],cx=0,cn=0;
+    labels.forEach(function(LB){
+      tmp.copy(LB.v).project(cam);
+      LB.x=(tmp.x*0.5+0.5)*W;LB.y=(-tmp.y*0.5+0.5)*H;LB.ok=tmp.z<1;
+      LB.w=LB.w||LB.e.offsetWidth;LB.h=LB.h||LB.e.offsetHeight;
+      if(LB.cls==='nd'){var s0=state.sel&&byHost[state.sel];LB.show=!!s0&&LB.ok&&LB.node.mesh.material.opacity>0.5&&(LB.node.d.h===state.sel||(!!s0.fam&&LB.node.d.fam===s0.fam));if(!LB.show){LB.e.style.visibility='hidden';LB.line.style.visibility='hidden';return;}nd.push(LB);cx+=LB.x;cn++;return;}
+      var lx=Math.max(4,Math.min(W-LB.w-4,LB.x-LB.w/2)),ly=LB.y-LB.h/2;
+      LB.e.style.transform='translate('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px)';
+      LB.e.style.visibility=LB.ok&&ly>-LB.h&&ly<H?'visible':'hidden';
+    });
+    cx=cn?cx/cn:W/2;
+    nd.sort(function(a,b){return a.y-b.y;});
+    var bot={l:-1e9,r:-1e9};
+    nd.forEach(function(LB){
+      var side=LB.x<cx?'l':'r',gap=Math.min(110,W*0.13);
+      var lx=side==='l'?Math.max(6,LB.x-gap-LB.w):Math.min(W-LB.w-6,LB.x+gap);
+      var ly=Math.max(LB.y-LB.h/2-18,bot[side]+4);ly=Math.max(48,Math.min(H-LB.h-6,ly));bot[side]=ly+LB.h;
+      LB.e.style.transform='translate('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px)';
+      LB.e.style.visibility='visible';
+      LB.line.setAttribute('x1',LB.x.toFixed(1));LB.line.setAttribute('y1',LB.y.toFixed(1));
+      LB.line.setAttribute('x2',(side==='l'?lx+LB.w:lx).toFixed(1));LB.line.setAttribute('y2',(ly+LB.h/2).toFixed(1));
+      LB.line.style.visibility='visible';
+    });
+  }
+  function start(){if(!running){running=true;last=performance.now();raf=requestAnimationFrame(frame);}}
+  function stop(){running=false;cancelAnimationFrame(raf);}
+  var io=window.IntersectionObserver?new IntersectionObserver(function(en){en[0].isIntersecting?start():stop();},{threshold:0.02}):null;
+  if(io)io.observe(stage);else start();
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else if(!io)start();});
+  cv.addEventListener('webglcontextlost',function(e){e.preventDefault();stop();switchMode('2d');});
+  update();
+  return {kind:'3d',el:cv,update:update,cmd:cmd,screen:function(h){var p=POS[h],r=cv.getBoundingClientRect();tmp.set(p.x,p.y,p.z).project(cam);return {x:r.left+(tmp.x*0.5+0.5)*r.width,y:r.top+(-tmp.y*0.5+0.5)*r.height};},destroy:function(){stop();if(io)io.disconnect();if(ro)ro.disconnect();labels.forEach(function(LB){LB.e.remove();});lead.remove();cv.remove();try{renderer.dispose();}catch(e){}}};
+}
+
+var radar=null,stage=$('#stage'),can3d=false,userMode=null;
+function switchMode(mode){
+  if(radar)radar.destroy();radar=null;
+  if(mode==='3d')radar=make3D(stage);
+  var ok3d=!!radar;
+  if(!radar)radar=make2D(stage);
+  stage.setAttribute('data-mode',radar.kind);
+  $$('#ctl [data-c]').forEach(function(b){var c=b.getAttribute('data-c');if(c==='mode'){b.textContent=radar.kind==='3d'?L.js_see_2d:L.js_see_3d;b.hidden=radar.kind==='2d'&&!can3d;}else b.hidden=radar.kind!=='3d';});
+  $('#hint').textContent=radar.kind==='3d'?L.js_hint3d:(can3d?L.js_hint2d:L.js_hint2d_wait);
+  radar.update();
+  return ok3d;
+}
+if(stage){
+  var want3d=!/[?&]radar=2d/.test(location.search);
+  switchMode('2d');
+  (function loadThree(urls){
+    if(!want3d||!urls.length)return;
+    var s=document.createElement('script');s.src=urls[0];s.async=true;s.crossOrigin='anonymous';
+    s.integrity='sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu';
+    s.onload=function(){if(!window.THREE)return;can3d=true;if(userMode!=='2d'){can3d=switchMode('3d');if(!can3d)switchMode('2d');}else switchMode('2d');};
+    s.onerror=function(){loadThree(urls.slice(1));};
+    document.head.appendChild(s);
+  })(['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js']);
+  $('#ctl').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b)return;var c=b.getAttribute('data-c');if(c==='mode'){userMode=radar.kind==='3d'?'2d':'3d';switchMode(userMode);}else radar.cmd(c);});
+}
+
+/* ---------- nav scroll-spy ---------- */
+(function(){
+  var links={};$$('#nav a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  var secs=$$('[data-nav]');
+  function spy(){var y=window.innerHeight*0.32,cur=secs[0];secs.forEach(function(s){if(s.getBoundingClientRect().top<=y)cur=s;});
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];
+    for(var k in links){links[k].classList.toggle('on',k===cur.id);if(k===cur.id)links[k].setAttribute('aria-current','true');else links[k].removeAttribute('aria-current');}}
+  var tick=false;window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){spy();tick=false;});}},{passive:true});
+  window.addEventListener('resize',spy);spy();
+})();
+
+/* ---------- evidence windows ---------- */
+function cell(c){
+  if(c==null)return '';
+  if(Array.isArray(c))return c.map(cell).join(', ');
+  if(typeof c==='object')return '<a href="'+esc(c.u)+'" target="_blank" rel="noopener noreferrer">'+esc(c.l)+'</a>';
+  return esc(c);
+}
+function evTable(t){return '<div class="evt"><table class="plain"><thead><tr>'+t.cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+t.rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(i===0?' class="h"':'')+'>'+cell(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+function evRender(it){var h='<div class="evi">'+(it.h?'<h4>'+esc(it.h)+'</h4>':'');
+  (it.p||[]).forEach(function(x){h+='<p>'+esc(x)+'</p>';});
+  if(it.ul)h+='<ul>'+it.ul.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+  if(it.cmd)h+='<div class="cmd">'+esc(it.cmd)+'<button type="button" data-copy>'+esc(L.js_copy_cmd)+'</button></div>';
+  if(it.table)h+=evTable(it.table);
+  if(it.shots)h+=shotsHtml(it.shots);
+  if(it.src)h+='<div class="srcs">'+it.src.map(function(s){return '<a class="btn" href="'+esc(s[0])+'" target="_blank" rel="noopener noreferrer">'+esc(s[1]||fmt(L.js_open_in,{host:hostOf(s[0])}))+'</a>';}).join('')+'</div>';
+  return h+'</div>';}
+var evd=$('#evd');
+function openEv(k){var e=EVD[k];if(!e)return;$('#evd-t').textContent=e.t;$('#evd-b').innerHTML=e.items.map(evRender).join('');$('#evd-b').scrollTop=0;
+  if(evd.showModal){if(!evd.open)evd.showModal();}else evd.setAttribute('open','');}
+function closeEv(){if(evd.close)evd.close();else evd.removeAttribute('open');}
+$('#evd-x').addEventListener('click',closeEv);
+evd.addEventListener('click',function(e){if(e.target===evd)closeEv();var c=e.target.closest('[data-copy]');if(c){var t=c.parentNode.cloneNode(true);t.removeChild(t.querySelector('button'));copy(t.textContent,c);}});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ev]');if(b){e.preventDefault();e.stopPropagation();openEv(b.getAttribute('data-ev'));}},true);
+
+apply();
+window.__report={data:DATA,state:state,mode:function(){return radar?radar.kind:'none';},radar:function(){return radar;},ev:Object.keys(EVD),openEv:openEv};
+})();
+</script>
+</body>
+</html>

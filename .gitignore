@@ -1,0 +1,10 @@
+# Real cases stay on the analyst's machine. Only the synthetic demo is versioned.
+cases/*
+!cases/.gitkeep
+brand.json
+brand.*.json
+!brand.example.json
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

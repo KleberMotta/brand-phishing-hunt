@@ -1,0 +1,11 @@
+# checked_at=2026-08-19T10:28:00-03:00
+# method=DNS over HTTPS (cloudflare-dns.com) and one HTTPS GET of / per host
+host	dns	ns	code	location	server	platform_error	title	size
+acmepay-saque.hostgratis.example	192.0.2.10		200		HostGratis		Confirme seu recebimento	48211
+acmepay-login.hostgratis.example	192.0.2.11		200		HostGratis		Acesse sua carteira - Acme Pay	20114
+acmepay-app.hostgratis.example	192.0.2.13		404		HostGratis	DEPLOYMENT_NOT_FOUND		0
+acmepay.hostgratis.example	192.0.2.14		404		HostGratis	DEPLOYMENT_NOT_FOUND		0
+acmepay-pay.hostgratis.example	192.0.2.14		404		HostGratis	DEPLOYMENT_NOT_FOUND		0
+pay-acmepay.hostgratis.example	192.0.2.14		404		HostGratis	DEPLOYMENT_NOT_FOUND		0
+acmepay-secure.hostgratis.example	192.0.2.14		404		HostGratis	DEPLOYMENT_NOT_FOUND		0
+acmepay-refund.hostgratis.example	192.0.2.14		404		HostGratis	DEPLOYMENT_NOT_FOUND		0

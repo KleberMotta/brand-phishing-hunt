@@ -1,0 +1,21 @@
+{
+ "generated_at": "2026-08-19T10:20:00-03:00",
+ "dnstwist_version": "20250130",
+ "keywords": [
+  "acmepay"
+ ],
+ "words": 6,
+ "tlds": [
+  "example"
+ ],
+ "domains": 12,
+ "free_hosting": 8,
+ "by_fuzzer": {
+  "dictionary": 7,
+  "omission": 1,
+  "repetition": 1,
+  "hyphenation": 1,
+  "replacement": 1,
+  "*original": 1
+ }
+}

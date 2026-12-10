@@ -1,0 +1,33 @@
+{
+ "searched_at": "2026-08-19T09:35:00-03:00",
+ "queries": [
+  {
+   "label": "name-domain",
+   "query": "task.domain:(acmepay* OR payacmepay* OR pay-acmepay*) AND NOT page.domain:(acmepay.example) AND date:>now-120d",
+   "http": 200,
+   "returned": 6,
+   "total": 6
+  },
+  {
+   "label": "name-title",
+   "query": "page.title:(\"Acme Pay\") AND NOT page.domain:(acmepay.example) AND date:>now-120d",
+   "http": 200,
+   "returned": 5,
+   "total": 5
+  },
+  {
+   "label": "fingerprint-title-1",
+   "query": "page.title:\"Confirme seu recebimento\" AND NOT page.domain:(acmepay.example) AND date:>now-120d",
+   "http": 200,
+   "returned": 2,
+   "total": 2
+  },
+  {
+   "label": "fingerprint-path-1",
+   "query": "task.url:\"/entrega?codigo=\" AND date:>now-120d",
+   "http": 200,
+   "returned": 1,
+   "total": 1
+  }
+ ]
+}

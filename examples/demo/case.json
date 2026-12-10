@@ -1,0 +1,208 @@
+{
+ "meta": {
+  "brand": "Acme Pay",
+  "lang": "pt-BR",
+  "page_title": "Sites falsos que imitam a Acme Pay: caso de demonstração",
+  "nav_title": "Sites falsos da Acme Pay",
+  "nav_sub": "Demonstração, dados sintéticos",
+  "kicker": "Caso de demonstração. A marca, os endereços e as capturas são sintéticos e servem só para mostrar a página.",
+  "title": "<em>{{n.confirmed}} sites falsos</em> usam a marca Acme Pay, e <em>{{n.confirmed_on}}</em> ainda respondem",
+  "lead": "Para quem cuida de fraude e de marca. A página mostra quais sites falsos usam a marca, como o golpe funciona, quais respondiam em {{check.date}} e por onde começar.",
+  "scan_result_url": "https://scans.example/result/{id}/",
+  "forbid_chars": ["—", "–", ";"]
+ },
+ "free_hosting": ["hostgratis.example"],
+ "recent_days": 70,
+ "asserts": {"n.total": 16, "n.confirmed": 9, "n.confirmed_on": 5, "n.active": 6, "n.highlight": 2},
+ "types": {
+  "seller": {"name": "Falso recebimento ou taxa", "desc": "Quem vende é levado a \"receber\" o pagamento e paga uma taxa."},
+  "buyer": {"name": "Checkout ou entrega falsa", "desc": "Quem compra paga por Pix um produto que não existe."},
+  "login": {"name": "Roubo de login", "desc": "Clone da tela de entrada da conta."},
+  "refund": {"name": "Falso reembolso", "desc": "Formulário pede documento e chave Pix para um reembolso."},
+  "disguise": {"name": "Só disfarce, golpe não visto", "desc": "Página neutra com a marca, sem o golpe à vista."},
+  "unknown": {"name": "Conteúdo não conferido", "desc": ""}
+ },
+ "families": {
+  "receive": {"name": "Kit \"Confirme seu recebimento\"", "desc": "Mesmo título e mesmo formulário em três endereços.", "common": "Mesmo título de página na checagem e nas capturas."},
+  "track": {"name": "Caminho /entrega?codigo=", "desc": "Dois domínios do mesmo registrador com a página de entrega no mesmo caminho.", "common": "Mesmo caminho nas capturas e mesmos servidores de nome."}
+ },
+ "registrar_short": {"Registrador A Ltda": "Registrador A", "Registrador B S.A.": "Registrador B"},
+ "hosts": [
+  {"host": "acmepay-saque.hostgratis.example", "group": 1, "origin": "name", "type": "seller", "opened": true, "highlight": true, "family": "receive",
+   "seen": "Formulário \"Confirme seu recebimento\" pede nome, CPF e chave Pix.", "proof": "Aberto no navegador em 19/08/2026",
+   "hosting": "HostGratis", "hosting_basis": "Sufixo do endereço (hostgratis.example).",
+   "last_evidence": {"date": "2026-08-19", "source": "navegador"}, "evidence": [],
+   "shots": [{"file": "shots/formulario.svg", "caption": "Formulário aberto no navegador em 19/08/2026 (captura sintética)"}]},
+  {"host": "acmepay.central-de-recebimentos.example", "group": 1, "origin": "fingerprint", "type": "seller", "opened": true, "family": "receive",
+   "seen": "Mesma página \"Confirme seu recebimento\", com cobrança de uma tarifa de cadastro.", "proof": "Aberto no navegador em 19/08/2026 e captura de 17/08/2026",
+   "hosting": "Cloudflare (proxy)", "hosting_basis": "Cabeçalho de resposta \"server: cloudflare\" na checagem.",
+   "last_evidence": {"date": "2026-08-19", "source": "navegador"}, "evidence": ["https://scans.example/result/0193a001-0000-7000-8000-000000000001/"]},
+  {"host": "acmepay-login.hostgratis.example", "group": 1, "origin": "name", "type": "login", "opened": true, "highlight": true,
+   "seen": "Tela \"Acesse sua carteira\" com campos de e-mail e senha.", "proof": "Aberto no navegador em 19/08/2026",
+   "hosting": "HostGratis", "hosting_basis": "Sufixo do endereço (hostgratis.example).",
+   "last_evidence": {"date": "2026-08-19", "source": "navegador"}, "evidence": [],
+   "shots": [{"file": "shots/login.svg", "caption": "Tela de login aberta no navegador em 19/08/2026 (captura sintética)"}]},
+  {"host": "acmepay.pedido-online.example", "group": 2, "origin": "initial", "type": "buyer", "family": "track",
+   "seen": "A raiz redireciona para o site oficial. A captura mostra um checkout em /entrega?codigo=.", "proof": "Captura de 13/08/2026",
+   "hosting": "Cloudflare (proxy)", "hosting_basis": "Cabeçalho de resposta \"server: cloudflare\" na checagem.",
+   "last_evidence": {"date": "2026-08-13", "source": "captura de terceiros"}, "evidence": ["https://scans.example/result/0193a001-0000-7000-8000-000000000002/"]},
+  {"host": "painel-acmepay.example", "group": 2, "origin": "initial", "type": "login",
+   "seen": "Tela de login com o título \"Painel do cliente | Acme Pay\".", "proof": "Captura de 15/08/2026",
+   "hosting": "Rede B", "hosting_basis": "Rede registrada na captura (EXAMPLE-NET-B).",
+   "last_evidence": {"date": "2026-08-15", "source": "captura de terceiros"}, "evidence": ["https://scans.example/result/0193a001-0000-7000-8000-000000000003/"]},
+  {"host": "acmepay-lojista.hostgratis.example", "group": 3, "origin": "initial", "type": "seller", "family": "receive",
+   "seen": "Formulário \"Confirme seu recebimento\" na captura.", "proof": "Captura de 09/08/2026",
+   "hosting": "HostGratis", "hosting_basis": "Sufixo do endereço (hostgratis.example).",
+   "last_evidence": {"date": "2026-08-09", "source": "captura de terceiros"}, "evidence": ["https://scans.example/result/0193a001-0000-7000-8000-000000000004/"]},
+  {"host": "acmepay.entrega-expressa.example", "group": 3, "origin": "fingerprint", "type": "buyer", "family": "track",
+   "seen": "Página \"Acompanhe sua entrega\" em /entrega?codigo=.", "proof": "Captura de 24/06/2026",
+   "hosting": "Rede A", "hosting_basis": "Rede registrada na captura (EXAMPLE-NET-A).",
+   "last_evidence": {"date": "2026-06-24", "source": "captura de terceiros"}, "evidence": ["https://scans.example/result/0193a001-0000-7000-8000-000000000005/"]},
+  {"host": "acmepay-estorno.example", "group": 3, "origin": "initial", "type": "refund",
+   "seen": "Formulário de reembolso pede documento e chave Pix.", "proof": "Captura de 12/07/2026",
+   "hosting": "Rede B", "hosting_basis": "Rede registrada na captura (EXAMPLE-NET-B).",
+   "last_evidence": {"date": "2026-07-12", "source": "captura de terceiros"}, "evidence": ["https://scans.example/result/0193a001-0000-7000-8000-000000000006/"]},
+  {"host": "suporte-acmepay.test", "group": 3, "origin": "initial", "type": "disguise",
+   "seen": "Página de manutenção com o logo da marca.", "proof": "Captura de 14/06/2026",
+   "hosting": "Rede C", "hosting_basis": "Rede registrada na captura (EXAMPLE-NET-C).",
+   "last_evidence": {"date": "2026-06-14", "source": "captura de terceiros"}, "evidence": ["https://scans.example/result/0193a001-0000-7000-8000-000000000007/"]},
+  {"host": "acmepay.oferta-relampago.example", "group": 4, "origin": "initial", "type": "buyer", "list_as_active": true,
+   "seen": "Relato público de compra paga por Pix e não entregue. Página não vista.",
+   "hosting": "Cloudflare (proxy)", "hosting_basis": "Cabeçalho de resposta \"server: cloudflare\" na checagem.",
+   "last_evidence": {"date": "2026-08-17", "source": "relato público"}, "evidence": ["https://relatos.example/caso/1042"]},
+  {"host": "acmepay-premios.example", "group": 4, "origin": "initial", "type": "unknown",
+   "seen": "Citado em relato público como site de sorteio falso. Página não vista.",
+   "last_evidence": {"date": "2026-05-22", "source": "relato público"}, "evidence": ["https://relatos.example/caso/0977"]},
+  {"host": "acmepaybrasil.example", "group": 5, "origin": "name", "type": "unknown",
+   "seen": "Página de domínio à venda. Sem uso da marca além do nome.",
+   "last_evidence": {"date": "2026-08-19", "source": "checagem"}, "evidence": []},
+  {"host": "acme-pay.example", "group": 5, "origin": "certificate", "type": "unknown",
+   "seen": "Nome em certificado emitido. Sem endereço no DNS.",
+   "last_evidence": {"date": "2026-06-26", "source": "registro de certificados"}, "evidence": []},
+  {"host": "acmepay-app.hostgratis.example", "group": 5, "origin": "name", "type": "unknown",
+   "seen": "Sem site publicado nesse endereço.",
+   "hosting": "HostGratis", "hosting_basis": "Sufixo do endereço (hostgratis.example).",
+   "last_evidence": {"date": "2026-08-19", "source": "checagem"}, "evidence": []},
+  {"host": "acmepay-fans.example", "group": 6, "origin": "initial", "type": "unknown",
+   "seen": "Fórum de usuários, sem pedido de dados nem de pagamento.",
+   "last_evidence": {"date": "2026-07-21", "source": "captura de terceiros"}, "evidence": ["https://scans.example/result/0193a001-0000-7000-8000-000000000008/"]},
+  {"host": "acmepai.example", "group": 6, "origin": "name", "type": "unknown",
+   "seen": "Loja de materiais de construção com nome parecido. Não usa a marca.",
+   "last_evidence": {"date": "2026-08-19", "source": "checagem"}, "evidence": []}
+ ],
+ "discarded": [
+  {"host": "acmepa.example", "via": "Variação de nome", "seen": "Existe no DNS, sem endereço", "why": "Nome sem site."},
+  {"host": "acmepay-login.example", "via": "Variação de nome", "seen": "Falha do servidor de DNS nas duas tentativas", "why": "Não foi possível checar. Fica em aberto."}
+ ],
+ "kpis": [
+  {"value": "{{n.total}}", "label": "hosts analisados", "detail": "Host é um endereço de site. Todos têm a marca no nome ou na página e aparecem em fontes públicas.", "evidence": "base"},
+  {"value": "{{n.confirmed}}", "tone": "p", "label": "com clone ou aviso de phishing confirmado", "detail": "Confirmado: a página foi vista no navegador ou em captura de terceiros. Base: os {{n.total}} hosts.", "evidence": "confirmed"},
+  {"value": "{{n.confirmed_on}}", "tone": "o", "label": "confirmados que respondiam em {{check.day}}", "detail": "Responde: o endereço existe e devolve uma página. Checagem às {{check.time}} ({{check.tz}}). Base: os {{n.confirmed}} confirmados.", "evidence": "state-confirmed"},
+  {"value": "{{n.confirmed_off}}", "tone": "g", "label": "confirmados já fora do ar", "detail": "{{n.confirmed_down}} desativados na plataforma ou no registrador e {{n.confirmed_no_address}} sem endereço ou sem conexão. Base: os {{n.confirmed}} confirmados.", "evidence": "state-confirmed"}
+ ],
+ "caveat": {"html": "<b>O que foi visto.</b> Em {{check.day}}, {{n.opened}} páginas foram abertas no navegador. As demais confirmações vêm de capturas de terceiros, com a data de cada uma.", "evidence": "opened"},
+ "glossary": [
+  ["Captura", "Foto e dados de uma página, guardados por um serviço de terceiros no dia em que ele a visitou."],
+  ["Kit", "Modelo de página de golpe reaproveitado em vários endereços."],
+  ["Registrador", "Empresa onde o domínio foi comprado."],
+  ["Hospedagem", "Empresa cujos servidores entregam a página."],
+  ["DNS", "Sistema que liga o nome de um site ao servidor."],
+  ["RDAP", "Consulta pública que mostra quando e onde um domínio foi registrado."]
+ ],
+ "sections": [
+  {"type": "summary", "id": "resumo", "nav": "Resumo",
+   "title": "O falso recebimento é o roteiro mais comum, e {{n.recent}} domínios são recentes",
+   "sub": "{{n.type.seller}} dos {{n.confirmed}} sites confirmados miram quem vende. Outros {{n.type.buyer}} miram quem compra, com checkout ou entrega falsa.",
+   "messages": [
+    {"tag": "Domínios novos", "title": "{{n.recent}} domínios foram registrados desde {{recent.since}}", "text": "A data de cada registro vem de consulta pública.", "evidence": "registration"},
+    {"tag": "Desativações", "title": "Sites são desativados e novos endereços aparecem", "text": "Das {{n.confirmed}} páginas confirmadas, {{n.confirmed_down}} foram desativadas e {{n.confirmed_no_address}} estão sem endereço ou sem conexão. As outras {{n.confirmed_on}} respondem.", "evidence": "state-confirmed"},
+    {"tag": "Sem scan público", "title": "{{n.highlight}} páginas ativas não tinham nenhuma captura pública", "text": "Foram achadas pela variação de nome, sem depender de alguém ter denunciado o endereço.", "evidence": "proativa"}
+   ],
+   "start": {"title": "Por onde começar (sugestão)", "links": [
+     {"href": "#prioridades", "text": "Pedir a remoção dos {{n.confirmed_on}} sites confirmados que ainda respondem"},
+     {"href": "#proativa", "text": "Ver as {{n.highlight}} páginas ativas sem scan público"},
+     {"href": "#detectar", "text": "Monitorar os padrões de nome e de título para achar os próximos"}],
+    "decision": "<b>Decisão pedida:</b> definir quem pede as remoções e quem monitora."}},
+  {"type": "search", "id": "proativa", "nav": "Busca proativa", "evidence": "proativa",
+   "title": "A busca proativa achou {{n.new}} hosts fora da lista inicial, e {{n.highlight}} estavam no ar sem scan público",
+   "sub": "A lista inicial tinha {{n.initial}} hosts, vindos de buscas por nome e de relatos. A variação de nome e os certificados não dependem de ninguém ter escaneado ou denunciado o site.",
+   "methods": [
+    {"origin": "name", "title": "por variação de nome", "text": "{{search.dns_total}} nomes consultados no DNS e {{search.free_total}} testados com um pedido de página em hospedagem gratuita. {{search.free_page}} devolveram página."},
+    {"origin": "fingerprint", "title": "por impressão digital", "text": "Títulos de página e caminhos dos kits, buscados em capturas públicas. Acha domínios sem a marca no nome."},
+    {"origin": "certificate", "title": "por certificado emitido", "text": "Registro público de certificados. Respondeu {{search.crt_answered}} de {{search.crt_patterns}} padrões, e o certificado mais recente é de {{search.crt_newest}}."}
+   ],
+   "highlight_title": "As {{n.highlight}} páginas ativas sem scan público, abertas no navegador em {{check.date}}"},
+  {"type": "radar", "id": "radar", "nav": "Radar dos hosts",
+   "title": "No centro do radar estão os confirmados que ainda respondem",
+   "sub": "Cada ponto é um dos {{n.total}} hosts. Quanto mais perto do centro, mais forte a evidência. O setor mostra a hospedagem e a altura mostra o estado em {{check.date}}. As linhas ligam hosts da mesma família."},
+  {"type": "flow", "id": "golpe", "nav": "Como o golpe funciona", "breakdown": true,
+   "title": "Dos {{n.confirmed}} sites, {{n.type.seller}} miram quem vende e {{n.type.buyer}} miram quem compra",
+   "sub": "O desenho mostra o roteiro de quem vende. Em {{n.type.disguise}} site só apareceu a página de disfarce, e o golpe em si não foi visto.",
+   "figure": {"file": "flow.svg", "caption": "Fluxo de quem vende. Na variante de quem compra, um checkout falso leva direto ao Pix.", "evidence": "fluxo"}},
+  {"type": "active", "id": "ativos", "nav": "Ativos em {{check.day}}",
+   "evidence": [{"key": "state-on", "label": "Evidência do estado"}, {"key": "hosting-active", "label": "Evidência da hospedagem"}],
+   "title": "{{n.active}} hosts ativos, e {{n.active_free}} deles estão em subdomínios gratuitos",
+   "sub": "São os {{n.confirmed_on}} confirmados que respondem e 1 relatado. Ao todo, {{n.on}} dos {{n.total}} hosts devolvem alguma página em {{check.date}}."},
+  {"type": "families", "id": "familias", "nav": "Famílias", "evidence": "families",
+   "title": "Os sites se repetem em famílias, e a maior tem {{n.family_max}} endereços",
+   "sub": "Família é um grupo de hosts com nome, layout, caminho ou hospedagem iguais. É uma leitura dos dados, sem prova de que cada família tem um único operador."},
+  {"type": "infra", "id": "infra", "nav": "Infraestrutura", "highlight_family": "track", "timeline_days": 100,
+   "title": "{{top.hosting.name}} hospedou {{top.hosting.n}} dos {{n.confirmed}} confirmados, e {{n.recent}} dos {{n.dated}} registros conhecidos são recentes",
+   "sub": "{{n.recent}} dos {{n.dated}} domínios com data de registro conhecida foram criados a partir de {{recent.since}}."},
+  {"type": "hosts", "id": "hosts", "nav": "Todos os hosts",
+   "title": "Os {{n.total}} hosts, com evidência e estado de cada um",
+   "sub": "Clique em uma linha para ver o que foi visto, a resposta bruta da checagem, o registro do domínio e as capturas. Datas em {{check.tz}}."},
+  {"type": "signals", "id": "detectar", "nav": "Como detectar",
+   "title": "Os sites falsos repetem nomes e títulos de página",
+   "sub": "Padrões observados nos {{n.confirmed}} hosts confirmados.",
+   "rows": [
+    {"signal": "Nome", "text": "A marca como subdomínio de um domínio genérico, e a marca com uma palavra extra em hospedagem gratuita.", "evidence": "d-nome"},
+    {"signal": "Título da página", "text": "\"Confirme seu recebimento\", \"Acesse sua carteira\" e \"Painel do cliente\" com o nome da marca.", "evidence": "d-titulos"},
+    {"signal": "Idade do domínio", "text": "{{n.recent}} dos {{n.dated}} com data conhecida foram registrados a partir de {{recent.since}}.", "evidence": "registration"}
+   ]},
+  {"type": "priorities", "id": "prioridades", "nav": "Prioridades",
+   "title": "Sugestão: começar pela remoção dos {{n.confirmed_on}} confirmados que ainda respondem",
+   "sub": "As prioridades são sugestões a partir dos achados e não têm dono definido. Nenhum pedido de remoção foi enviado neste levantamento.",
+   "items": [
+    {"title": "Pedir a remoção dos {{n.confirmed_on}} confirmados que respondem", "text": "A tabela de <a href=\"#ativos\">ativos</a> mostra a hospedagem e o registrador de cada um."},
+    {"title": "Abrir em ambiente isolado o que não foi visto", "text": "Primeiro o relatado que responde, depois os suspeitos."},
+    {"title": "Repetir a busca de forma contínua", "text": "A variação de nome acha endereços antes da primeira captura pública."}
+   ]},
+  {"type": "open", "id": "aberto", "nav": "Em aberto",
+   "title": "O que a busca ainda não cobre",
+   "sub": "Limites conhecidos do levantamento.",
+   "groups": [
+    {"title": "Evidência", "items": [
+     {"title": "Um relatado ativo não foi visto.", "text": "acmepay.oferta-relampago.example responde, mas a página do golpe não foi aberta."},
+     {"title": "Um nome não pôde ser checado.", "text": "A consulta de DNS de acmepay-login.example falhou nas duas tentativas."}]},
+    {"title": "Cobertura", "items": [
+     {"title": "Certificados incompletos.", "text": "O registro público respondeu {{search.crt_answered}} de {{search.crt_patterns}} padrões."},
+     {"title": "Variações limitadas aos padrões listados.", "text": "Um nome fora das palavras configuradas não é achado."},
+     {"title": "Impressão digital depende de captura.", "text": "Só acha páginas que alguém já escaneou em público."}]}
+   ]},
+  {"type": "sources", "id": "fontes", "nav": "Fontes", "title": "Fontes",
+   "items": [
+    {"label": "Capturas públicas (serviço fictício da demonstração)", "url": "https://scans.example/"},
+    {"label": "Relatos públicos (serviço fictício da demonstração)", "url": "https://relatos.example/"}
+   ]}
+ ],
+ "evidence": {
+  "proativa": {"title": "Como a busca proativa foi feita", "items": [
+   {"h": "Variação de nome", "p": ["{{search.names_domains}} nomes de domínio e {{search.names_freehost}} nomes em hospedagem gratuita foram gerados a partir das palavras configuradas. No DNS público, {{search.dns_address}} domínios têm endereço, {{search.dns_no_address}} existe sem endereço, {{search.dns_servfail}} deu falha do servidor e {{search.dns_nxdomain}} não existem. Dos {{search.free_total}} nomes em hospedagem gratuita, {{search.free_page}} devolveram página e {{search.free_not_found}} devolveram \"não encontrado\"."],
+    "cmd": "python3 .agents/skills/brand-phishing-hunt/scripts/permute.py --brand brand.json --out cases/<caso>/evidence/raw\npython3 .agents/skills/brand-phishing-hunt/scripts/resolve.py --names cases/<caso>/evidence/raw/names-domains.txt --out cases/<caso>/evidence/raw/dns-domains.tsv\npython3 .agents/skills/brand-phishing-hunt/scripts/probe.py --hosts cases/<caso>/evidence/raw/names-freehost.txt --out cases/<caso>/evidence/raw/probe-freehost.tsv",
+    "auto": "list", "filter": {"origin": "name"}},
+   {"h": "Impressão digital", "p": ["Buscas por título de página e por caminho, sem depender do nome do domínio."], "auto": "queries"},
+   {"h": "Certificado emitido", "p": ["{{search.crt_patterns}} padrões de nome foram enviados ao registro público de certificados. {{search.crt_answered}} respondeu, com {{search.crt_names}} nomes. O certificado mais recente devolvido é de {{search.crt_newest}}."], "auto": "list", "filter": {"origin": "certificate"}}
+  ]},
+  "fluxo": {"title": "De onde vem cada passo do fluxo", "items": [
+   {"h": "Passos 01 a 03", "p": ["Descritos nos dois relatos públicos da lista."], "src": [["https://relatos.example/caso/1042", "Abrir o relato 1042"], ["https://relatos.example/caso/0977", "Abrir o relato 0977"]]},
+   {"h": "Passo 04", "p": ["Páginas abertas no navegador em 19/08/2026."], "shots_of": ["acmepay-saque.hostgratis.example", "acmepay-login.hostgratis.example"]}
+  ]},
+  "d-nome": {"title": "Hosts que seguem os padrões de nome", "items": [
+   {"h": "Confirmados achados por nome ou por impressão digital", "auto": "list", "filter": {"confirmed": true, "new": true}}
+  ]},
+  "d-titulos": {"title": "Título de página de cada host com captura", "items": [
+   {"h": "Título registrado na captura mais recente", "auto": "titles", "filter": {"confirmed": true}}
+  ]}
+ }
+}

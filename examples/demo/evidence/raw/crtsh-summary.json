@@ -1,0 +1,19 @@
+{
+ "queried_at": "2026-08-19T10:15:00-03:00",
+ "patterns": 2,
+ "answered": 1,
+ "names": 3,
+ "newest_certificate_utc": "2026-06-26T00:00:00Z",
+ "log": [
+  {
+   "pattern": "acmepay.%",
+   "http": 200,
+   "certificates": 4
+  },
+  {
+   "pattern": "%acmepay%.%",
+   "http": 502,
+   "certificates": 0
+  }
+ ]
+}

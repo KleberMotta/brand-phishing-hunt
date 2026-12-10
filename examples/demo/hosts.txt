@@ -1,0 +1,16 @@
+acmepay-saque.hostgratis.example
+acmepay.central-de-recebimentos.example
+acmepay-login.hostgratis.example
+acmepay.pedido-online.example
+painel-acmepay.example
+acmepay-lojista.hostgratis.example
+acmepay.entrega-expressa.example
+acmepay-estorno.example
+suporte-acmepay.test
+acmepay.oferta-relampago.example
+acmepay-premios.example
+acmepaybrasil.example
+acme-pay.example
+acmepay-app.hostgratis.example
+acmepay-fans.example
+acmepai.example

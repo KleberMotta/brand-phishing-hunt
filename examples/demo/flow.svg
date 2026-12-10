@@ -1,0 +1,21 @@
+<svg class="dg" viewBox="0 48 1120 212" role="img" aria-labelledby="flow-t flow-d" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-t">Fluxo do falso recebimento</title>
+<desc id="flow-d">A vítima anuncia, um falso comprador leva a conversa para um aplicativo de mensagem e envia um link. A página clonada leva a conta, os dados e uma taxa.</desc>
+<defs><marker id="flow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606A"/></marker>
+<marker id="flow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--warn-ink)"/></marker></defs>
+<text x="16" y="74" font-size="13" font-weight="700" style="fill:var(--accent-ink)">Dentro da plataforma</text>
+<line x1="16" y1="84" x2="192" y2="84" stroke-width="2" style="stroke:var(--accent)"/>
+<text x="228" y="74" font-size="13" font-weight="700" style="fill:var(--warn-ink)">Fora da plataforma</text>
+<text x="884" y="74" font-size="13" font-weight="700" style="fill:var(--warn-ink)">O golpista leva</text>
+<line x1="228" y1="84" x2="1104" y2="84" stroke-width="2" style="stroke:var(--warn)"/>
+<g fill="none" stroke="#57606A" stroke-width="1.5"><line x1="192" y1="150" x2="226" y2="150" marker-end="url(#flow-a)"/><line x1="404" y1="150" x2="438" y2="150" marker-end="url(#flow-a)"/><line x1="616" y1="150" x2="650" y2="150" marker-end="url(#flow-a)"/></g>
+<g fill="none" stroke-width="1.5" style="stroke:var(--warn-ink)"><path d="M828 140 H848 Q856 140 856 132 V126 Q856 118 864 118 H882" marker-end="url(#flow-b)"/><line x1="828" y1="170" x2="882" y2="170" marker-end="url(#flow-b)"/><path d="M828 200 H848 Q856 200 856 208 V214 Q856 222 864 222 H882" marker-end="url(#flow-b)"/></g>
+<g font-size="12">
+<rect x="16" y="104" width="176" height="110" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="32" y="130" font-weight="800" style="fill:var(--accent)">01</text><text x="32" y="156" font-size="15" font-weight="700" fill="#1F2328">Anúncio real</text><text x="32" y="180" fill="#57606A">Vítima anuncia um produto</text>
+<rect x="228" y="104" width="176" height="110" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="244" y="130" font-weight="800" style="fill:var(--accent)">02</text><text x="244" y="156" font-size="15" font-weight="700" fill="#1F2328">Falso comprador</text><text x="244" y="180" fill="#57606A">Leva a conversa para</text><text x="244" y="196" fill="#57606A">outro aplicativo</text>
+<rect x="440" y="104" width="176" height="110" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="456" y="130" font-weight="800" style="fill:var(--accent)">03</text><text x="456" y="156" font-size="15" font-weight="700" fill="#1F2328">Link de pagamento</text><text x="456" y="180" fill="#57606A">Chega por mensagem</text><text x="456" y="196" fill="#57606A">ou por e-mail falso</text>
+<rect x="652" y="104" width="176" height="110" rx="8" stroke-width="2" style="fill:var(--warn-tint);stroke:var(--warn)"/><text x="668" y="130" font-weight="800" style="fill:var(--warn-ink)">04</text><text x="668" y="156" font-size="15" font-weight="700" fill="#1F2328">Página clonada</text><text x="668" y="180" fill="#57606A">Cara da marca,</text><text x="668" y="196" fill="#57606A">endereço de outro site</text>
+<rect x="884" y="96" width="220" height="44" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="900" y="115" font-size="14" font-weight="700" fill="#1F2328">A conta</text><text x="900" y="132" fill="#57606A">E-mail e senha digitados</text>
+<rect x="884" y="148" width="220" height="44" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="900" y="167" font-size="14" font-weight="700" fill="#1F2328">Os dados</text><text x="900" y="184" fill="#57606A">Nome, documento e chave Pix</text>
+<rect x="884" y="200" width="220" height="44" rx="8" fill="#fff" stroke="#CBD2DC"/><text x="900" y="219" font-size="14" font-weight="700" fill="#1F2328">O dinheiro</text><text x="900" y="236" fill="#57606A">"Taxa" paga por Pix</text>
+</g></svg>

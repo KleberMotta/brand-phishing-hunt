@@ -1,0 +1,15 @@
+{
+  "name": "Acme Pay",
+  "keywords": ["acmepay"],
+  "official_domains": ["acmepay.example"],
+  "words": ["pay", "secure", "login", "checkout", "refund", "support"],
+  "tlds": ["com", "online", "shop", "site", "app"],
+  "homoglyphs": false,
+  "title_keywords": ["Acme Pay"],
+  "fingerprints": {
+    "titles": ["Confirm your payout"],
+    "paths": ["/delivery?code="],
+    "backends": [],
+    "raw_queries": []
+  }
+}
