@@ -127,7 +127,11 @@ What does not make a host confirmed, and where it goes:
 | Only a phishing warning from the network in front of the site, page not seen | Group 4 |
 | A capture that showed the scam, and a check that now returns a different page (a hosting panel, a parking page) | Group 3, and `seen` says the content changed |
 
+A phishing warning in front of a page you did see in a capture does not contradict the capture: the site is still up behind the warning. That host stays in group 2, and its state says it answers behind a warning. Group 3 is for a host that no longer answers or that now returns a different page of its own.
+
 When in doubt, choose the weaker group and write in `seen` what is missing. A missing confirmation costs a second look. A wrong one can cost someone their site.
+
+Group 5 does not mean innocent. A prize quiz, an offer far below the price or a sign-up page in the brand's name, with the harm step out of view, is a suspect worth a second look. Say in `seen` what the lure is, so whoever looks next knows what to check.
 
 | Group | Meaning | Confirmed |
 |---|---|---|

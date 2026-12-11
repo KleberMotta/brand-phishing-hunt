@@ -35,7 +35,7 @@ def main():
         known = set(brand["keywords"]) | {w.lower() for w in brand.get("words", [])}
         rows = read_tsv(os.path.join(a.case, "evidence", "raw", "urlscan-hosts.tsv"))[1]
         in_names, in_titles, example = Counter(), Counter(), defaultdict(str)
-        no_keyword = 0
+        no_keyword, unnamed = 0, []
         for r in rows:
             host = r["host"]
             for s in FREE_HOSTING:
@@ -45,6 +45,8 @@ def main():
             text = " ".join(labels)
             if not any(k in text for k in brand["keywords"]):
                 no_keyword += 1
+                if any(k.lower() in r["title"].lower() for k in brand.get("title_keywords", brand["keywords"])):
+                    unnamed.append((r["host"], r["title"][:70]))
             for k in brand["keywords"]:
                 text = text.replace(k, " ")
             for piece in set(re.findall(r"[a-z]{3,}", text)):
@@ -62,6 +64,10 @@ def main():
             print(f"  {w:<18} {n:>3}  {example[w]}")
         print("\nWords that repeat in page titles (count):")
         print("  " + ", ".join(f"{w} {n}" for w, n in in_titles.most_common(a.top) if n >= 3))
+        # A nickname of the brand hides inside longer names, where counting pieces does not find it.
+        print("\nHosts with the brand in the title and no keyword in the name. Read the names: a short form or nickname of the brand shows here.")
+        for h, title in unnamed[:a.top]:
+            print(f"  {h:<44} {title}")
         print("\nA short piece that names the brand goes to 'keywords'. A word that sits next to the brand goes to 'words'.")
 
 
