@@ -136,7 +136,8 @@ t = open(p, encoding="utf-8").read().replace("\tRegistrador C\tverification-hold
 open(p, "w", encoding="utf-8").write(t)
 case = load(d)
 case["hosts"].append({"host": "login.central-de-recebimentos.example", "group": 5, "origin": "name", "type": "unknown", "seen": "", "last_evidence": {"date": "", "source": ""}, "evidence": []})
-case["asserts"] = {"n.total": 17, "n.dated": 10, "n.registrar_known": 9, "n.confirmed_nc": 1, "n.confirmed_off": 2, "n.confirmed_on": 4, "n.confirmed_warn": 1}
+case["asserts"] = {"n.total": 17, "n.dated": 10, "n.registrar_known": 9, "n.confirmed_nc": 1, "n.confirmed_off": 1, "n.confirmed_on": 4,
+                   "n.confirmed_warn": 1, "n.confirmed_changed": 1}
 save(d, case)
 code, out = build(d)
 print(("ok   " if code == 0 else "FAIL ") + "per-domain and not-checked counts -> " + out.splitlines()[-1][:120])
@@ -226,6 +227,11 @@ expect_refused("candidate out with a reason that is not in the list",
                lambda c, d: edit(os.path.join(d, "triage.tsv"), lambda s: s.replace("\tout\tparked\t", "\tout\tbecause\t")), "unknown reason")
 expect_refused("candidate marked for the case and missing from it",
                lambda c, d: edit(os.path.join(d, "triage.tsv"), lambda s: s.replace("\tout\tparked\t", "\tcase\t\t")), "are not in case.json")
+expect_refused("candidate left out in the triage used as a link",
+               lambda c, d: c["sections"][-1]["items"].append({"label": "x", "url": "https://acmepay-estudo.hostgratis.example/"}), "points at a host of the case")
+expect_refused("host both in the case and out in the triage",
+               lambda c, d: edit(os.path.join(d, "triage.tsv"), lambda s: s.replace("acmepaybrasil.example\tname\tname:dns\tpage or capture found by the search\tcase\t\t",
+                                                                                   "acmepaybrasil.example\tname\tname:dns\tpage or capture found by the search\tout\tparked\t")), "are in case.json and marked 'out'")
 expect_refused("state override outside the known states",
                lambda c, d: host(c, "acmepaybrasil.example").update(state_override={"state": "gone", "note": "x"}), "state_override.state must be one of")
 
@@ -237,9 +243,12 @@ html = open(os.path.join(d, "report.html"), encoding="utf-8").read() if code == 
 data = json.loads(html[html.index("var DATA=") + 9:html.index(";\nvar CFG=")]) if html else []
 st = {x["h"]: x["st"] for x in data}
 checks = {"domain on registrar hold is deactivated, not just offline": st.get("acmepay.entrega-expressa.example") == "down",
+          "confirmed host that now returns another page is not counted as answering": st.get("acmepay-lojista.hostgratis.example") == "chg"
+          and not any(x["h"] == "acmepay-lojista.hostgratis.example" and x["actv"] for x in data),
+          "the table of candidates left out is on the page": 'id="discarded-tb"' in html,
           "host behind a phishing warning has its own state": st.get("painel-acmepay.example") == "warn",
           "warned host stays in the action list": any(x["h"] == "painel-acmepay.example" and x["actv"] for x in data),
-          "every host has a state the page knows": all(x["st"] in ("on", "warn", "down", "off", "nc") for x in data)}
+          "every host has a state the page knows": all(x["st"] in ("on", "warn", "chg", "down", "off", "nc") for x in data)}
 for k, v in checks.items():
     print(("ok   " if v else "FAIL ") + k)
     if not v:

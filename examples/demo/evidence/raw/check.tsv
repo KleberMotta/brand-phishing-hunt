@@ -6,7 +6,7 @@ acmepay.central-de-recebimentos.example	198.51.100.21	ns1.registrador-a.example,
 acmepay-login.hostgratis.example	192.0.2.11	ns1.hostgratis.example, ns2.hostgratis.example	200		HostGratis		Acesse sua carteira - Acme Pay	20114
 acmepay.pedido-online.example	198.51.100.22	ns1.registrador-a.example, ns2.registrador-a.example	302	https://acmepay.example/	cloudflare			0
 painel-acmepay.example	203.0.113.40	ns1.registrador-b.example, ns2.registrador-b.example	403		cloudflare	phishing-warning: Cloudflare	Suspected Phishing | Cloudflare	4120
-acmepay-lojista.hostgratis.example	192.0.2.12	ns1.hostgratis.example, ns2.hostgratis.example	451		HostGratis	DEPLOYMENT_DISABLED		0
+acmepay-lojista.hostgratis.example	192.0.2.12	ns1.hostgratis.example, ns2.hostgratis.example	200		HostGratis		Crie seu site grátis | HostGratis	6120
 acmepay.entrega-expressa.example		ns1.registrador-a.example, ns2.registrador-a.example				NXDOMAIN		0
 acmepay-estorno.example	203.0.113.41	ns1.registrador-b.example, ns2.registrador-b.example	no-connection			ConnectionRefusedError		0
 suporte-acmepay.test		verification-hold.suspended.example						0

@@ -20,7 +20,7 @@ import os
 import sys
 from datetime import datetime
 
-from common import read_tsv
+from common import read_tsv, registrable
 
 KEY_STATS = {
     "permute.py": ("domains", "free_hosting"), "resolve.py": ("names", "address", "nxdomain", "fail"),
@@ -85,8 +85,17 @@ def flags(case, runs):
         if later:
             out.append(f'hosts were added to the case at {later[-1]["started_at"][11:19]}, after the last check.tsv ({check["started_at"][11:19]}): run probe.py again over the whole list')
     cpath = os.path.join(case, "case.json")
+    rdap = last("rdap.py")
+    if rdap and seed and any(r["script"] == "seed_case.py" and r["started_at"] > rdap["started_at"] and r.get("stats", {}).get("added_to_case") for r in only):
+        out.append(f'rdap.py last ran at {rdap["started_at"][11:19]}, before hosts were added to the case: run it again over the final list')
     if os.path.exists(cpath):
-        hosts = json.load(open(cpath, encoding="utf-8")).get("hosts", [])
+        cj = json.load(open(cpath, encoding="utf-8"))
+        hosts = cj.get("hosts", [])
+        rpath = os.path.join(case, "evidence", "raw", "rdap.tsv")
+        asked = {r["domain"] for r in read_tsv(rpath)[1]} if os.path.exists(rpath) else set()
+        doms = {registrable(h["host"], cj.get("extra_public_suffixes", []), cj.get("free_hosting", [])) for h in hosts} - {""}
+        if doms - asked:
+            out.append(f"{len(doms - asked)} registrable domains of the case are not in rdap.tsv, for example {sorted(doms - asked)[0]}")
         kpath = os.path.join(case, "evidence", "raw", "check.tsv")
         checked = {r["host"] for r in read_tsv(kpath)[1]} if os.path.exists(kpath) else set()
         miss = [h["host"] for h in hosts if h["host"].lower() not in checked]
@@ -95,10 +104,12 @@ def flags(case, runs):
         unseen = [h["host"] for h in hosts if h.get("group", 9) <= 3 and h.get("reviewed_via") not in ("browser", "capture", "third-party-image")]
         if unseen:
             out.append(f"{len(unseen)} confirmed hosts have no image-based review recorded (reviewed_via), for example {unseen[0]}")
-    build, chk = last("build.py"), last("check.py")
+    build = last("build.py")
+    checks = [r for r in only if r["script"] == "check.py"]
+    chk = checks[-1] if checks else None
     if build and (not chk or chk["started_at"] < build["started_at"]):
         out.append("the report was built after the last check.py run, or check.py never ran: the delivered page was not checked in a browser")
-    if chk and not chk.get("stats", {}).get("ok", True):
+    if chk and not chk.get("stats", {}).get("ok", False):
         out.append("the last check.py run reported problems")
     us = last("urlscan_search.py", lambda r: "--exact" not in r.get("args", []))
     if us and us.get("stats", {}).get("cut"):
@@ -133,7 +144,7 @@ def main():
         stats = r.get("stats", {})
         keys = KEY_STATS.get(r["script"], tuple(stats)[:4])
         nums = ", ".join(f"{k}={stats[k]}" for k in keys if k in stats and stats[k] not in ("", None))
-        outs = ", ".join(f'{o["file"]} ({o["rows"]} rows)' for o in r.get("outputs", []))
+        outs = ", ".join(o["file"] + (f' ({o["rows"]} rows)' if o.get("rows") is not None else "") for o in r.get("outputs", []))
         mark = ""
         if r.get("brand_sha"):
             mark = "  [brand.json changed]" if sha and r["brand_sha"] != sha else ""
@@ -144,7 +155,7 @@ def main():
             print(f'{"":>17}-> {outs}')
     total = (datetime.fromisoformat(runs[-1].get("ended_at", runs[-1]["started_at"])) - datetime.fromisoformat(runs[0]["started_at"])).total_seconds()
     busy = sum(r.get("duration_s", 0) for r in runs)
-    print(f"\n{len([r for r in runs if r.get('kind') == 'run'])} runs and {len([r for r in runs if r.get('kind') == 'note'])} notes over {total / 60:.0f} minutes, {busy / 60:.1f} of them inside scripts.")
+    print(f"\n{len([r for r in runs if r.get('kind') == 'run'])} runs and {len([r for r in runs if r.get('kind') == 'note'])} note(s) over {total / 60:.0f} minutes, {busy / 60:.1f} of them inside scripts.")
     if session:
         print(f"Agent conversation: {session}")
     print("\nFlags" if fl else "\nNo flags.")

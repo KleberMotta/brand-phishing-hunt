@@ -81,6 +81,8 @@ To decide well you need to look. Download the third-party screenshots of the can
 
 When a case has a size limit, keep in this order: hosts that answer and show the brand in a capture or in the returned title, then hosts with a capture, then the newest registrations. Everything else leaves with `--reason over-cap`. Record the rule you used with `note.py --kind triage`.
 
+A host you decide to take out after it entered the case is changed with `triage.py decide --force`. Run `seed_case.py` again: it removes the entry if you had written nothing in it, and tells you when you had, because then removing it from `case.json` is your call.
+
 Then bring the chosen ones into the case and check them:
 
 ```bash
@@ -105,7 +107,7 @@ This step decides the quality of the result. For each host, look at an image of 
 .venv/bin/python S/capture.py --case CASE --hosts-file CASE/to-see.txt
 ```
 
-`capture.py` loads each page once in a fresh headless browser, with no clicks and no typing, and saves a screenshot. The page's scripts run in that browser on this machine. Use it when the analyst asked for pages to be looked at, or when the instructions of the run allow it. If neither is the case, do not look, and say so at the top of the report.
+`capture.py` loads each page once in a fresh headless browser, with no clicks and no typing, and saves a screenshot. Captures add up in `capture.tsv` across runs, and a page that did not load gets no image. The page's scripts run in that browser on this machine. Use it when the analyst asked for pages to be looked at, or when the instructions of the run allow it. If neither is the case, do not look, and say so at the top of the report.
 
 A live host found by name variation whose returned title carries the brand must be seen before the case closes. Those are the unreported sites the hunt exists to find. If they could not be seen, the report says in its first lines how many were left unseen and why.
 
@@ -115,17 +117,18 @@ A host is confirmed (groups 1 to 3) only when all three are true:
 
 1. You saw the page as an image: in the browser, in a capture made in this hunt, or in a third-party screenshot. A title or a record is not enough.
 2. The investigated brand is on the page itself: logo, name, layout. The brand in the host name alone does not count.
-3. The page asks for, or leads to, something of value: a login, a payment, a document or other sensitive data, a fee. An offer in the brand's name with a way to pay counts.
+3. The image itself shows the page asking for something of value, or the terms of it: a login form or link, a checkout, a price with payment terms, a field for a document or other sensitive data, a fee. A lone button such as "buy", "redeem" or "take part", with nothing else around it, is not a harm step: you cannot see where it leads.
 
 What does not make a host confirmed, and where it goes:
 
 | What you see | Where it goes |
 |---|---|
 | A static copy with signs of study, portfolio or demonstration: "project" or a person's name in the address, an expired campaign, a footer that says so, no path to login or payment | Out of the case with reason `study-or-demo`, or group 6 if it is worth keeping on record |
-| The brand used with no harm step in view: a job referral form, an affiliate page, a fan page | Group 5, with a note for the brand team. Not a phishing finding |
+| The brand used by something that is clearly not a scam: a fan forum, a reseller, a recruiter that asks for nothing beyond a contact | Out of the case with reason `legit-third-party`, or group 6 if it is worth keeping on record |
+| The brand used with no harm step in view, and you cannot tell what it is: a sign-up page, a form, an offer with a lone button | Group 5, with a note for the brand team. Not a phishing finding |
 | Another brand on the page, and the investigated brand only in the host name | Group 5 |
 | Only a phishing warning from the network in front of the site, page not seen | Group 4 |
-| A capture that showed the scam, and a check that now returns a different page (a hosting panel, a parking page) | Group 3, and `seen` says the content changed |
+| A capture that showed the scam, and a check that now returns a different page (a hosting panel, a parking page) | Group 3, and `seen` says the content changed. The report gives it the state "answers with other content" and keeps it out of the hosts that answer |
 
 A phishing warning in front of a page you did see in a capture does not contradict the capture: the site is still up behind the warning. That host stays in group 2, and its state says it answers behind a warning. Group 3 is for a host that no longer answers or that now returns a different page of its own.
 

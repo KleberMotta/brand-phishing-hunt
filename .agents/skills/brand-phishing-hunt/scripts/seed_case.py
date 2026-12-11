@@ -102,6 +102,11 @@ def main():
         for key in ("free_hosting", "extra_public_suffixes"):
             if brand.get(key) and key not in case:
                 case[key] = brand[key]
+        out = {r["host"] for r in rows if r["decision"] == "out"}
+        untouched = lambda h: not h.get("seen") and not h.get("proof") and not h.get("shots") and h.get("group") == 5 and not h.get("reviewed_via")
+        removed = [h["host"] for h in case.get("hosts", []) if h["host"] in out and untouched(h)]
+        conflict = [h["host"] for h in case.get("hosts", []) if h["host"] in out and not untouched(h)]
+        case["hosts"] = [h for h in case.get("hosts", []) if h["host"] not in removed]
         in_case = {h["host"] for h in case.get("hosts", [])}
         added = 0
         for r in rows:
@@ -119,9 +124,12 @@ def main():
             f.write("".join(h["host"] + "\n" for h in case["hosts"]))
         undecided = sum(1 for r in rows if not r["decision"])
         log.stats(candidates=len(rows), new_candidates=new, undecided=undecided, in_case=len(case["hosts"]), added_to_case=added,
-                  out=sum(1 for r in rows if r["decision"] == "out"))
+                  out=sum(1 for r in rows if r["decision"] == "out"), removed_from_case=len(removed), conflicts=len(conflict))
         log.wrote(tpath, hpath)
-        print(f"{len(rows)} candidates ({new} new), {undecided} undecided, {added} added to the case, {len(case['hosts'])} hosts in the case")
+        print(f"{len(rows)} candidates ({new} new), {undecided} undecided, {added} added to the case, {len(removed)} removed, {len(case['hosts'])} hosts in the case")
+        if conflict:
+            print(f"{len(conflict)} hosts are marked 'out' in triage.tsv and already carry your notes in case.json, for example {conflict[0]}. "
+                  "Remove them from case.json yourself, or change the decision. The report will not build while both stand.")
         if undecided:
             print("Decide the undecided ones with triage.py, then run this script again.")
 

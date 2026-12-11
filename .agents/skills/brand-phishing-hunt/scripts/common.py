@@ -171,8 +171,9 @@ def case_dir_of(*paths):
         for i in range(len(parts) - 1, 0, -1):
             if parts[i - 1] == "evidence" and parts[i] == "raw":
                 return os.sep.join(parts[:i - 1])
-        if os.path.isdir(os.path.join(p, "evidence")) or os.path.isfile(os.path.join(p, "case.json")):
-            return os.path.abspath(p)
+        for d in (os.path.abspath(p), os.path.dirname(os.path.abspath(p))):
+            if os.path.isdir(os.path.join(d, "evidence")) or os.path.isfile(os.path.join(d, "case.json")) or os.path.isfile(os.path.join(d, "triage.tsv")):
+                return d
     return ""
 
 

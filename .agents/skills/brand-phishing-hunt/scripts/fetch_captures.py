@@ -23,7 +23,7 @@ import time
 import urllib.error
 import urllib.request
 
-from common import UA, RunLog, now_local, read_lines, read_tsv, write_tsv
+from common import UA, RunLog, no_network, now_local, read_lines, read_tsv, write_tsv
 
 ID = re.compile(r"^[0-9a-f-]{20,40}$")
 PNG = b"\x89PNG\r\n\x1a\n"
@@ -68,6 +68,9 @@ def main():
             status = fetch(s["id"], os.path.join(out_dir, name)) if ID.match(s["id"]) else "bad id"
             rows.append((h, s["id"], s["time"], s["title"], name if status == "ok" else "", status))
             time.sleep(1)
+        if rows and all(r[5] == "http 0" for r in rows):
+            log.stats(wanted=len(wanted), saved=0, failed=len(rows))
+            no_network("fetch_captures.py")
         index = os.path.join(raw, "third-party-shots.tsv")
         write_tsv(index, ["host", "scan_id", "scan_time", "scan_title", "file", "status"], rows,
                   {"fetched_at": now_local(), "source": "urlscan.io public screenshots"})

@@ -67,6 +67,7 @@ Everything under `evidence/raw/` is written by a script and read by `build.py`. 
 | No address in public DNS | Offline |
 | Has an address, the HTTPS request fails | Offline |
 | Answers with a phishing warning from the network in front of the site | Answers with a phishing warning |
+| Answers, and the analyst placed the host in the group for hosts that are gone or changed | Answers with other content |
 | A 52x error from the network in front of the site | Offline |
 | A hosting-platform error that means the site was removed or disabled | Deactivated |
 | A redirect or any other HTTP answer | Answers |
@@ -75,7 +76,7 @@ Everything under `evidence/raw/` is written by a script and read by `build.py`. 
 
 A phishing warning is shown by a third party and the site behind it is still up. A host in that state stays in the action list of the report, to confirm the takedown with the host and the registrar. It is counted apart from the hosts that answer with no block.
 
-`build.py` prints a line starting with `review:` when a host of the live group returns a title that differs from the title of its capture. Look at it again: if the page changed, the host belongs in the group for hosts that no longer show the scam.
+`build.py` prints a line starting with `review:` when a host of the live group returns a title that differs from the title of its capture. Look at it again: if the page changed, the host belongs in the group for hosts that no longer show the scam. There it gets the state "answers with other content", leaves the count of hosts that answer and leaves the action list. The opposite also prints a line: a host in that group that still returns the title of its capture.
 
 When a host needs a state the rules cannot derive, set `state_override` in `case.json` with the state and a note that says what was observed. The drawer of that host shows that the state was set by hand.
 
@@ -89,6 +90,6 @@ These live in the case folder, next to `case.json`. They are yours, not raw evid
 | `runs.jsonl` | every script | One line per run: script, arguments, start, end, duration, exit code, a hash of `brand.json`, the files written with their row counts, and the key numbers of the run. Notes are lines of kind `note` |
 | `decisions.md` | `note.py` | The same notes, for people |
 
-`timeline.py` prints the log as a timeline and adds flags: a script that failed, a search repeated with `brand.json` changed in between, a check older than the host list, hosts of the case without a check, confirmed hosts without an image review, a report built and never checked, cut queries, a run with no notes, and `seed_case.py` never run.
+`timeline.py` prints the log as a timeline and adds flags: a script that failed, a search repeated with `brand.json` changed in between, a check or a registration lookup older than the host list, hosts of the case without a check, domains of the case without a registration lookup, confirmed hosts without an image review, a report built and never checked, cut queries, a run with no notes, and `seed_case.py` never run.
 
-What the log cannot see: commands typed by hand and helper scripts kept outside the workspace. That is why a step done outside the scripts needs a note, and why `note.py --session` records the id of the agent conversation.
+What the log cannot see: commands typed by hand, helper scripts kept outside the workspace, files edited directly, and a script run whose input and output are both outside the case folder. That is why a step done outside the scripts needs a note, and why `note.py --session` records the id of the agent conversation.

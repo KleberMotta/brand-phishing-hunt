@@ -136,6 +136,7 @@
  "ev_how_class_ul": [
   "Responde: o servidor devolve uma página ou um redirecionamento.",
   "Responde com aviso de phishing: a rede na frente do site mostra um aviso no lugar da página. O site continua no ar.",
+  "Responde com outro conteúdo: o host foi visto com o golpe em captura e hoje devolve outra página, como um painel de hospedagem ou um domínio à venda.",
   "Desativado na plataforma: erro da hospedagem que indica publicação removida ou bloqueada, ou domínio suspenso no registro.",
   "Fora do ar: sem endereço no DNS público ou conexão que falha.",
   "Não checado: a consulta de DNS falhou ou não deu resposta sobre o nome."
@@ -331,5 +332,7 @@
  "ev_reviewed_t": "Como cada um dos {{n.confirmed}} confirmados foi visto",
  "ev_reviewed_h1": "Confirmado só com imagem",
  "ev_reviewed_p1": "Um host só é confirmado quando a página foi vista como imagem: no navegador, em captura feita neste levantamento ou em captura de terceiros. Título e registro não bastam.",
- "js_reviewed": "Como foi visto"
+ "js_reviewed": "Como foi visto",
+ "st_chg": "Responde com outro conteúdo",
+ "why_changed": "O servidor responde, mas não com a página do golpe vista na captura. Resposta atual: {was}"
 }

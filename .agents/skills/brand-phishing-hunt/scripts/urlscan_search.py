@@ -73,7 +73,9 @@ def search(q, limit, size=100):
         page = data.get("results", [])
         total = max(total, data.get("total", 0))
         results += page
-        if not page or not data.get("has_more") or not page[-1].get("sort"):
+        # A short page is the last one. The API's has_more flag is about its
+        # own 10,000-result ceiling, not about the next page.
+        if len(page) < params["size"] or not page[-1].get("sort"):
             break
         after = ",".join(str(x) for x in page[-1]["sort"])
         time.sleep(2)
@@ -82,12 +84,11 @@ def search(q, limit, size=100):
 
 def run_search(a, brand, log):
     started = now_local()
-    latest, qlog = {}, []
+    latest, qlog, payloads = {}, [], {}
     for label, q in queries(brand, a.days):
         code, results, total, cut = search(q, a.max)
         qlog.append({"label": label, "query": q, "http": code, "returned": len(results), "total": total})
-        with open(os.path.join(a.out, f"urlscan-{label}.json"), "w", encoding="utf-8") as f:
-            json.dump({"query": q, "http": code, "total": total, "results": results}, f, ensure_ascii=False)
+        payloads[label] = {"query": q, "http": code, "total": total, "results": results}
         for r in results:
             page, task = r.get("page", {}), r.get("task", {})
             host = (task.get("domain") or page.get("domain") or "").lower()
@@ -104,6 +105,9 @@ def run_search(a, brand, log):
     log.stats(queries=len(qlog), failed=sum(q["http"] != 200 for q in qlog), cut=sum(q["total"] > q["returned"] for q in qlog), hosts=len(latest))
     if qlog and all(q["http"] == 0 for q in qlog):
         no_network("urlscan_search.py")
+    for label, payload in payloads.items():
+        with open(os.path.join(a.out, f"urlscan-{label}.json"), "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
     # files of queries that no longer exist would mislead the next reader
     keep = {f"urlscan-{q['label']}.json" for q in qlog}
     for fn in os.listdir(a.out):

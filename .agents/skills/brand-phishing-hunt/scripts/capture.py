@@ -27,14 +27,16 @@ import os
 import re
 import sys
 
-from common import UA, RunLog, now_local, read_lines, write_tsv
+from common import RunLog, doh, no_network, now_local, read_lines, read_tsv, write_tsv
 
 BLOCK = re.compile(r"suspected phishing|security risk|access denied|blocked|deceptive site|attention required", re.I)
 
 
 def see(browser, host, shot_path, timeout):
+    # The default browser identity is kept: a page that hides from scanners
+    # would show a person something else than it shows this capture.
     ctx = browser.new_context(accept_downloads=False, service_workers="block", viewport={"width": 1280, "height": 900},
-                              user_agent=UA, java_script_enabled=True)
+                              java_script_enabled=True)
     ctx.on("page", lambda p: p.close() if len(ctx.pages) > 1 else None)
     page = ctx.new_page()
     page.on("dialog", lambda d: d.dismiss())
@@ -45,13 +47,16 @@ def see(browser, host, shot_path, timeout):
         page.wait_for_timeout(2500)
     except Exception as e:  # a page that fails to load is a result, not a crash
         note = type(e).__name__ + ": " + str(e).split("\n")[0][:120]
-    try:
-        title, final = page.title()[:160], page.url
-        page.screenshot(path=shot_path)
-        shot = os.path.basename(shot_path)
-    except Exception as e:
-        title, final, shot = "", "", ""
-        note = note or type(e).__name__
+    title, final, shot = "", "", ""
+    loaded = bool(status) or (page.url.startswith("http") and not note)
+    if loaded:
+        # only a page that answered is worth an image: a blank tab is not evidence of anything
+        try:
+            title, final = page.title()[:160], page.url
+            page.screenshot(path=shot_path)
+            shot = os.path.basename(shot_path)
+        except Exception as e:
+            note = note or type(e).__name__
     ctx.close()
     if shot and BLOCK.search(title):
         note = (note + " " if note else "") + "looks like a block or warning page"
@@ -84,11 +89,19 @@ def main():
                 status, final, title, shot, note = see(browser, h, os.path.join(shots, h + ".png"), a.timeout)
                 rows.append((h, at, status, final, title, "shots/" + shot if shot else "", note))
             browser.close()
-        path = os.path.join(a.case, "evidence", "raw", "capture.tsv")
-        write_tsv(path, ["host", "captured_at", "http", "final_url", "title", "shot", "note"], rows,
-                  {"method": "one page view per host in a fresh headless browser context, no interaction"})
         log.stats(hosts=len(rows), captured=sum(bool(r[5]) for r in rows), blocked=sum("block" in r[6] for r in rows),
                   failed=sum(not r[5] for r in rows))
+        # Every page failing can mean dead hosts or a machine without network.
+        # One lookup of a name that always exists tells the two apart.
+        if rows and all(not r[5] for r in rows) and doh("example.com")[0] == "FAIL":
+            no_network("capture.py")
+        path = os.path.join(a.case, "evidence", "raw", "capture.tsv")
+        cols = ["host", "captured_at", "http", "final_url", "title", "shot", "note"]
+        # captures add up across runs: a second batch must not erase the first
+        kept = {r["host"]: [r[c] for c in cols] for r in read_tsv(path)[1]} if os.path.exists(path) else {}
+        kept.update({r[0]: list(r) for r in rows})
+        write_tsv(path, cols, [kept[h] for h in sorted(kept)],
+                  {"method": "one page view per host in a fresh headless browser context, no interaction"})
         log.wrote(path)
         print(f"{sum(bool(r[5]) for r in rows)} of {len(rows)} pages captured into {shots}")
 

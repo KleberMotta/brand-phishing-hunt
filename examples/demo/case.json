@@ -24,10 +24,11 @@
   "n.confirmed": 8,
   "n.confirmed_on": 4,
   "n.confirmed_warn": 1,
-  "n.confirmed_off": 3,
+  "n.confirmed_off": 2,
   "n.active": 6,
   "n.highlight": 2,
-  "search.candidates_total": 19
+  "search.candidates_total": 19,
+  "n.confirmed_changed": 1
  },
  "types": {
   "seller": {
@@ -181,7 +182,7 @@
    "origin": "initial",
    "type": "seller",
    "family": "receive",
-   "seen": "Formulário \"Confirme seu recebimento\" na captura.",
+   "seen": "Formulário \"Confirme seu recebimento\" na captura. Na checagem, o endereço devolve a página padrão da hospedagem.",
    "proof": "Captura de 09/08/2026",
    "hosting": "HostGratis",
    "hosting_basis": "Sufixo do endereço (hostgratis.example).",
@@ -328,7 +329,7 @@
    "group": 6,
    "origin": "initial",
    "type": "unknown",
-   "seen": "Fórum de usuários, sem pedido de dados nem de pagamento.",
+   "seen": "Fórum de usuários, sem pedido de dados nem de pagamento. Fica só para registro.",
    "last_evidence": {
     "date": "2026-07-21",
     "source": "captura de terceiros"
@@ -377,7 +378,7 @@
    "value": "{{n.confirmed_off}}",
    "tone": "g",
    "label": "confirmados já fora do ar",
-   "detail": "{{n.confirmed_down}} desativado na plataforma ou no registro e {{n.confirmed_no_address}} sem endereço ou sem conexão. Base: os {{n.confirmed}} confirmados.",
+   "detail": "{{n.confirmed_down}} desativado na plataforma ou no registro e {{n.confirmed_no_address}} sem endereço ou sem conexão. Outro {{n.confirmed_changed}} responde com outro conteúdo. Base: os {{n.confirmed}} confirmados.",
    "evidence": "state-confirmed"
   }
  ],
@@ -428,7 +429,7 @@
     {
      "tag": "Estado",
      "title": "{{n.confirmed_on}} respondem sem bloqueio e {{n.confirmed_warn}} atrás de aviso de phishing",
-     "text": "Das {{n.confirmed}} páginas confirmadas, {{n.confirmed_down}} foi desativada e {{n.confirmed_no_address}} estão sem endereço ou sem conexão.",
+     "text": "Das {{n.confirmed}} páginas confirmadas, {{n.confirmed_down}} foi desativada, {{n.confirmed_no_address}} está sem endereço ou sem conexão e {{n.confirmed_changed}} responde com outro conteúdo.",
      "evidence": "state-confirmed"
     },
     {

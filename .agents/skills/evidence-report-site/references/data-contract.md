@@ -4,7 +4,7 @@
 
 Text fields of `case.json` are inline HTML, limited to a short list of tags (`em`, `b`, `strong`, `i`, `code`, `span`, `a`, `br`, `p`, lists, `small`, `sub`, `sup`, `div`, table tags, `h3`, `h4`, `dl`, `abbr`, `kbd`) and attributes (`class`, `href`, `title`, `colspan`, `rowspan`, `lang`, `target`, `rel`). The build stops on anything else, including `style` and every `on...` attribute. A literal `&` or `<` must be written as an entity. Values that come from hosts and third parties (names, titles, headers, registrars) are escaped by the build, also when they arrive through a token.
 
-Links: every `href` and every URL in `evidence`, `src`, `sources` and table cells must be `http` or `https`, or a `#section` link where the page links to itself. A URL whose host is a host of the case, or sits under the same registrable domain, stops the build: suspect addresses are text.
+Links: every `href` and every URL in `evidence`, `src`, `sources` and table cells must be `http` or `https`, or a `#section` link where the page links to itself. A URL whose host is a host of the case or a candidate left out in the triage, or sits under the same registrable domain, stops the build: suspect addresses are text.
 
 Figures (`figure.file`, `theme.logo`) are inline SVG. The build refuses `script`, `style`, `foreignObject`, `a`, animation elements, `on...` attributes and any `href` that leaves the file.
 
@@ -22,7 +22,7 @@ Figures (`figure.file`, `theme.logo`) are inline SVG. The build refuses `script`
 | `families` | no | `{key: {name, desc, common}}`. `common` is the trait the hosts share |
 | `origins` | no | `{key: label}`. Default keys: `initial`, `name`, `fingerprint`, `certificate` |
 | `origin_base` | no | The origin that is not a proactive search. Default `initial` |
-| `groups` | no | Replaces the six default groups. Ids `1..n`, strongest first, each with `name`, `confirmed`, `color`, `tint`, `ink` and optionally `on`, the colour of the number drawn on `color`. Without `on` the build picks white or the ink, and darkens a mid-tone `color` until the number reaches 4.5:1 |
+| `groups` | no | Replaces the six default groups. Ids `1..n`, strongest first, each with `name`, `confirmed`, `color`, `tint`, `ink`, optionally `live` (its hosts must answer) or `gone` (a host of it that answers gets the state "answers with other content"), and optionally `on`, the colour of the number drawn on `color`. Without `on` the build picks white or the ink, and darkens a mid-tone `color` until the number reaches 4.5:1 |
 | `discarded` | no | List of `{host, via, seen, why}` for results explained one by one. Candidates left out in `triage.tsv` join the same table on the page |
 | `evidence` | no | Extra evidence windows, below |
 | `asserts` | no | `{token: expected value}`. The build stops when the data disagrees |
@@ -52,7 +52,7 @@ Figures (`figure.file`, `theme.logo`) are inline SVG. The build refuses `script`
 | `highlight` | `true` for confirmed hosts that answer and have zero scans in `urlscan-exact.tsv`. The build refuses it without that row |
 | `list_as_active` | `true` to list a non-confirmed host that answers in the active table |
 | `note` | Free text shown in the drawer |
-| `state_override` | `{state, note}` when the state cannot be derived from the raw files. States: `on`, `warn`, `down`, `off`, `nc` |
+| `state_override` | `{state, note}` when the state cannot be derived from the raw files. States: `on`, `warn`, `chg`, `down`, `off`, `nc` |
 
 State, registration date, registrar, capture record and radar position are never typed: they come from the raw files.
 
@@ -104,7 +104,7 @@ Use as `{{token}}` in any text field.
 | Token | Value |
 |---|---|
 | `n.total`, `n.confirmed`, `n.on`, `n.warn` | Hosts, confirmed hosts, hosts that answer with no block, hosts that answer behind a phishing warning |
-| `n.confirmed_on`, `n.confirmed_warn`, `n.confirmed_down`, `n.confirmed_no_address`, `n.confirmed_nc` | Confirmed hosts by state: answers with no block, answers behind a phishing warning, deactivated, offline, not checked |
+| `n.confirmed_on`, `n.confirmed_warn`, `n.confirmed_changed`, `n.confirmed_down`, `n.confirmed_no_address`, `n.confirmed_nc` | Confirmed hosts by state: answers with no block, answers behind a phishing warning, answers with other content, deactivated, offline, not checked |
 | `n.confirmed_off` | Deactivated plus offline. Not-checked hosts are not in it |
 | `n.active`, `n.active_on`, `n.active_warn`, `n.active_free`, `n.active_other` | Rows of the active table, how many answer with no block, how many are behind a warning, how many are free-hosting subdomains, and how many are not confirmed |
 | `n.reviewed.browser`, `n.reviewed.capture`, `n.reviewed.third-party-image`, `n.reviewed.third-party-record`, `n.reviewed.check-only`, `n.reviewed.none` | Hosts by how they were looked at |
