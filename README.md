@@ -13,8 +13,10 @@ O workspace traz as instruções (skills), os scripts e um caso de demonstraçã
    - Capturas públicas: busca no urlscan.io por nome e por impressão digital (título de página, caminho, backend). Acha kits em domínios sem a marca no nome.
    - Certificados emitidos: busca no crt.sh.
 2. **Checa cada host uma vez.** Uma consulta de DNS e um pedido da página inicial, com data e hora. A data de registro e o registrador vêm de consulta pública (RDAP).
-3. **O agente olha cada candidato.** Lê a captura de terceiros ou abre a página no navegador, e registra o que viu. Nome parecido com a marca é suspeita. Só conta como confirmado o que foi visto.
-4. **Monta o relatório.** Um arquivo `.html` único, que abre direto do disco.
+3. **Decide o destino de cada candidato.** Todo endereço que as buscas trouxeram entra no caso ou fica de fora com um motivo, e o relatório conta quantos ficaram de fora por motivo.
+4. **O agente olha cada host.** Vê a imagem da captura de terceiros ou a própria página, uma vez e sem interagir. Só conta como confirmado o site em que a página foi vista, a marca está na página e há um pedido de login, pagamento, documento ou taxa. Cópia de estudo, formulário de vaga e página de outra marca não entram como golpe.
+5. **Monta o relatório.** Um arquivo `.html` único, que abre direto do disco.
+6. **Deixa um registro da execução.** Cada script anota o que rodou, quando e com que resultado, e o agente anota suas decisões. Um comando mostra a linha do tempo e aponta o que fugiu do método.
 
 ## O que o relatório tem
 
@@ -35,7 +37,7 @@ O caso de demonstração está em [examples/demo/report.html](examples/demo/repo
 
 - Python 3.9 ou mais novo.
 - Um agente de código que carregue skills no padrão [Agent Skills](https://agentskills.io) e tenha um navegador para olhar as páginas.
-- Playwright, só para o teste automático do relatório.
+- Playwright, para o teste automático do relatório e para a captura de páginas.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -87,6 +89,8 @@ cases/                             seus casos, fora do git
 - A busca por impressão digital só acha páginas que alguém já escaneou em público. A busca anônima do urlscan não aceita curinga no começo do nome.
 - O crt.sh fica lento e falha com frequência. O relatório mostra quantos padrões responderam.
 - "Responde" quer dizer que o servidor devolve algo. Muitos kits mostram uma página vazia na raiz e guardam o golpe em outro caminho, que o workspace não procura.
+- As capturas públicas só devolvem o que alguém já escaneou. O que ninguém denunciou aparece pela variação de nome e pelos certificados, e só vira confirmado depois de visto. Ver uma página roda os scripts dela em um navegador isolado nesta máquina, então isso é feito de propósito e não por padrão.
+- O registro da execução só enxerga os scripts do workspace. Comando digitado à mão não aparece nele.
 - A classificação de cada host é um julgamento de quem olhou a página. O relatório mostra a base de cada um para que outra pessoa possa conferir.
 
 ## Uso responsável

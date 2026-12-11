@@ -15,14 +15,14 @@ Input: a case folder produced by the `brand-phishing-hunt` skill (`case.json`, `
 - An opening with the conclusion as the title, up to four numbers, a caveat about what was actually seen, and a glossary.
 - A radar of all hosts: ring by strength of evidence, sector by hosting, height by state, lines between hosts of the same family. It is 3D when Three.js loads and 2D otherwise, with the same data and the same clicks.
 - A table of all hosts with search, group chips, state, type, hosting and origin filters, and sortable columns.
-- A drawer per host: what was seen, state with the raw answer, registration, capture record, embedded screenshots, family, links to third-party evidence. The host itself is text, never a link.
+- A drawer per host: what was seen and how it was looked at, state with the raw answer, registration, capture record, embedded screenshots, family, links to third-party evidence. The host itself is text, never a link.
 - Sections for the summary, the searches, how the scam works (your diagram plus a breakdown by type), hosts that answer, families, infrastructure (registration timeline, hosting and registrar bars), detection signals, priorities, open items and sources.
 - An "Evidence" button next to every number and figure. It opens a window with how it was measured, the command, and the raw rows.
 - A CSV of the host list next to the report.
 
 ## Steps
 
-1. Read `case.json` and the summaries in `evidence/raw/`. Decide the three things the reader must leave with. They become the title, the summary messages and the first priority.
+1. Read `case.json`, the summaries in `evidence/raw/` and the output of `timeline.py`. Decide the three things the reader must leave with. They become the title, the summary messages and the first priority.
 2. Write the report keys of `case.json`: `meta`, `kpis`, `caveat`, `glossary`, `sections`, and `evidence` for the claims the built-in windows do not cover. Start from `examples/demo/case.json` and keep the section order unless the case asks for another.
 3. Draw the flow of the scam as an SVG file in the case folder and point the `flow` section at it. One diagram, the path a victim follows, with the step where the fake page enters marked. Use `var(--accent)`, `var(--warn)` and the other theme variables for colour, so the figure follows the theme.
 4. Build:
@@ -45,10 +45,11 @@ Input: a case folder produced by the `brand-phishing-hunt` skill (`case.json`, `
 - Pin the headline numbers in `asserts`. If a later check changes a count, the build stops and you reread the sentences that depended on it.
 - Titles state the conclusion. "Five confirmed sites still answer", not "Active sites".
 - Every number carries its base and its date in the same sentence or in the detail under it.
-- Say what was seen and what was not. A page that answers but was not opened is not described as a scam page. An estimate is called an estimate.
+- Say what was seen and what was not. A page that answers but was not seen is not described as a scam page. An estimate is called an estimate. When live hosts found by name variation were not seen, the first lines of the page say how many and why.
+- Keep the action queues apart. A removal request is suggested only for confirmed hosts that answer with no block. Hosts behind a phishing warning go to "confirm the takedown". Suspects, reported hosts and brand use with no harm step go to "look in an isolated environment" or to the brand team. They never enter a removal queue.
 - Each fact lives in one section. Other sections link to it.
-- Limits go in the `open` section, each with an owner or "no owner": what was not opened, which searches were cut or failed, what the method cannot find.
-- Results that were found and left out are in `discarded`, with the reason for each. The page shows them in a collapsed table.
+- Limits go in the `open` section, each with an owner or "no owner": what was not seen, which searches were cut or failed, what the method cannot find.
+- Candidates that were found and left out are in `triage.tsv`, each with a reason. The page shows them in a collapsed table, and the built-in `triage` window counts them by reason. Cite those counts with the `search.triage_out.<reason>` tokens.
 - No personal data from scam pages or from victims' reports. No instructions on how to build or run a scam page.
 - The report describes findings. It does not narrate how the work went, and it does not name tools or people that are not sources.
 - If the case sets `meta.forbid_chars`, the build rejects those characters in authored text. The demo forbids the em dash, the en dash and the semicolon.
@@ -64,6 +65,6 @@ Input: a case folder produced by the `brand-phishing-hunt` skill (`case.json`, `
 
 ## Before handing over
 
-Run `check.py` and read its output. It opens every evidence window and every drawer, exercises the filters, looks for horizontal scroll at four widths and loads the page with the network blocked. Report what it printed. If you could not run it, say so.
+Read the lines that `build.py` prints starting with `review:` and settle each one. Then run `check.py` and read its output. It opens every evidence window and every drawer, exercises the filters, looks for horizontal scroll at four widths and loads the page with the network blocked. Report what it printed. If you could not run it, say so.
 
 Give the analyst the path of `report.html` and `hosts.csv`, the three conclusions of the page, and what is in the open section. The report stays on the analyst's machine until they decide where it goes.
