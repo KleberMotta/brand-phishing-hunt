@@ -136,7 +136,7 @@ t = open(p, encoding="utf-8").read().replace("\tRegistrador C\tverification-hold
 open(p, "w", encoding="utf-8").write(t)
 case = load(d)
 case["hosts"].append({"host": "login.central-de-recebimentos.example", "group": 5, "origin": "name", "type": "unknown", "seen": "", "last_evidence": {"date": "", "source": ""}, "evidence": []})
-case["asserts"] = {"n.total": 17, "n.dated": 10, "n.registrar_known": 9, "n.confirmed_nc": 1, "n.confirmed_off": 3, "n.confirmed_on": 5}
+case["asserts"] = {"n.total": 17, "n.dated": 10, "n.registrar_known": 9, "n.confirmed_nc": 1, "n.confirmed_off": 2, "n.confirmed_on": 4, "n.confirmed_warn": 1}
 save(d, case)
 code, out = build(d)
 print(("ok   " if code == 0 else "FAIL ") + "per-domain and not-checked counts -> " + out.splitlines()[-1][:120])
@@ -201,6 +201,49 @@ ok = code == 0 and "Por registrador: sem dado." in html and "Por registrador: ."
 print(("ok   " if ok else "FAIL ") + "no registrar known -> " + out.splitlines()[-1][:100])
 if not ok:
     fails.append("no registrar known")
+
+# ---- 6. what counts as confirmed, and what the triage must record
+def host(c, name):
+    return next(h for h in c["hosts"] if h["host"] == name)
+
+
+def edit(path, fn):
+    s = open(path, encoding="utf-8").read()
+    open(path, "w", encoding="utf-8").write(fn(s))
+
+
+expect_refused("confirmed host that was only read as a record",
+               lambda c, d: host(c, "acmepay-lojista.hostgratis.example").update(reviewed_via="third-party-record"), "needs reviewed_via browser, capture or third-party-image")
+expect_refused("capture review without a capture on file",
+               lambda c, d: host(c, "acmepay-saque.hostgratis.example").update(reviewed_via="capture"), "capture.tsv has no screenshot")
+expect_refused("highlight without the exact-domain search",
+               lambda c, d: host(c, "acmepay.central-de-recebimentos.example").update(highlight=True), "does not show zero scans")
+expect_refused("host that does not answer kept in the group of live ones",
+               lambda c, d: host(c, "acmepay-estorno.example").update(group=2), "is for hosts that answer")
+expect_refused("candidate without a decision",
+               lambda c, d: edit(os.path.join(d, "triage.tsv"), lambda s: s.replace("\tout\tparked\t", "\t\t\t")), "have no decision")
+expect_refused("candidate out with a reason that is not in the list",
+               lambda c, d: edit(os.path.join(d, "triage.tsv"), lambda s: s.replace("\tout\tparked\t", "\tout\tbecause\t")), "unknown reason")
+expect_refused("candidate marked for the case and missing from it",
+               lambda c, d: edit(os.path.join(d, "triage.tsv"), lambda s: s.replace("\tout\tparked\t", "\tcase\t\t")), "are not in case.json")
+expect_refused("state override outside the known states",
+               lambda c, d: host(c, "acmepaybrasil.example").update(state_override={"state": "gone", "note": "x"}), "state_override.state must be one of")
+
+# a domain on registrar hold is deactivated, and a warned host is neither "answers" nor gone
+d = fresh("states")
+edit(os.path.join(d, "evidence/raw/rdap.tsv"), lambda s: s.replace("ns2.registrador-a.example\tclient hold", "ns2.registrador-a.example\tclient hold, client transfer prohibited"))
+code, out = build(d)
+html = open(os.path.join(d, "report.html"), encoding="utf-8").read() if code == 0 else ""
+data = json.loads(html[html.index("var DATA=") + 9:html.index(";\nvar CFG=")]) if html else []
+st = {x["h"]: x["st"] for x in data}
+checks = {"domain on registrar hold is deactivated, not just offline": st.get("acmepay.entrega-expressa.example") == "down",
+          "host behind a phishing warning has its own state": st.get("painel-acmepay.example") == "warn",
+          "warned host stays in the action list": any(x["h"] == "painel-acmepay.example" and x["actv"] for x in data),
+          "every host has a state the page knows": all(x["st"] in ("on", "warn", "down", "off", "nc") for x in data)}
+for k, v in checks.items():
+    print(("ok   " if v else "FAIL ") + k)
+    if not v:
+        fails.append(k)
 
 shutil.rmtree(WORK, ignore_errors=True)
 print("ALL OK" if not fails else "FAILED: " + ", ".join(fails))

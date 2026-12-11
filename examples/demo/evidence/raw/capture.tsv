@@ -1,0 +1,3 @@
+# method=one page view per host in a fresh headless browser context, no interaction
+host	captured_at	http	final_url	title	shot	note
+acmepay-login.hostgratis.example	2026-08-19T10:44:00-03:00	200	https://acmepay-login.hostgratis.example/	Acesse sua carteira - Acme Pay	shots/login.svg	

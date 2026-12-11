@@ -11,8 +11,11 @@ Needs Playwright: pip install playwright && playwright install chromium
 Usage: check.py <report.html> [--shots dir]
 """
 import argparse
+import json
 import os
 import sys
+import time
+from datetime import datetime, timezone
 
 from playwright.sync_api import sync_playwright
 
@@ -25,6 +28,7 @@ def main():
     ap.add_argument("--shots")
     a = ap.parse_args()
     url = "file://" + os.path.abspath(a.report)
+    t0, started = time.time(), datetime.now(timezone.utc).astimezone().replace(microsecond=0).isoformat()
     problems = []
 
     def bad(msg):
@@ -36,7 +40,9 @@ def main():
         for w, h in WIDTHS:
             page = browser.new_page(viewport={"width": w, "height": h})
             errors = []
-            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            # A resource that fails to load because there is no network (the 3D
+            # library on its CDN) is not a defect of the page: it falls back to 2D.
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "net::ERR_" not in m.text else None)
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(url, wait_until="domcontentloaded")
             page.wait_for_timeout(2500)
@@ -130,6 +136,15 @@ def main():
             print(f"offline hint: {hint[:60]}")
         print(f"offline: radar in {mode}, {rows} rows")
         browser.close()
+    # the result goes to the case's run log, next to the build it checked
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(a.report)), "runs.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"kind": "run", "script": "check.py", "args": sys.argv[1:], "started_at": started,
+                                "ended_at": datetime.now(timezone.utc).astimezone().replace(microsecond=0).isoformat(),
+                                "duration_s": round(time.time() - t0, 1), "exit": 1 if problems else 0,
+                                "stats": {"ok": not problems, "problems": len(problems)}, "outputs": []}, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
     print("OK" if not problems else f"{len(problems)} problems")
     sys.exit(1 if problems else 0)
 

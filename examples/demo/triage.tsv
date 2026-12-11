@@ -1,0 +1,20 @@
+host	origin	sources	signal	decision	reason	note
+acmepay-saque.hostgratis.example	name	name:free-hosting	page or capture found by the search	case		
+acmepay.central-de-recebimentos.example	fingerprint	urlscan:fingerprint	page or capture found by the search	case		
+acmepay-login.hostgratis.example	name	name:free-hosting	page or capture found by the search	case		
+acmepay.pedido-online.example	initial	urlscan:name	page or capture found by the search	case		
+painel-acmepay.example	initial	urlscan:name	page or capture found by the search	case		
+acmepay-lojista.hostgratis.example	initial	urlscan:name	page or capture found by the search	case		
+acmepay.entrega-expressa.example	fingerprint	urlscan:fingerprint	page or capture found by the search	case		
+acmepay-estorno.example	initial	urlscan:name	page or capture found by the search	case		
+suporte-acmepay.test	initial	urlscan:name	page or capture found by the search	case		
+acmepaybrasil.example	name	name:dns	page or capture found by the search	case		
+acme-pay.example	certificate	certificate	page or capture found by the search	case		
+acmepay-app.hostgratis.example	name	name:free-hosting	page or capture found by the search	case		
+acmepay-fans.example	initial	urlscan:name	page or capture found by the search	case		
+acmepai.example	name	name:dns	page or capture found by the search	case		
+acmepa.example	name	name:dns	exists in DNS without an address	out	no-site	
+acmepay-login.example	name	name:dns	DNS server failure on both attempts	out	not-checkable	
+acmepayy.example	name	name:dns	registrar parking page	out	parked	
+vagas-acmepay.example	initial	urlscan:name	capture 2026-08-02: Trabalhe conosco	out	legit-third-party	recruiter page that only names the brand
+acmepay-estudo.hostgratis.example	name	name:free-hosting	HTTP 200: Projeto de estudo	out	study-or-demo	footer says it is a study project

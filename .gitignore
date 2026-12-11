@@ -8,3 +8,6 @@ brand.*.json
 __pycache__/
 *.pyc
 .DS_Store
+# the demo is rebuilt by anyone who clones: its run log would change on every build
+examples/**/runs.jsonl
+examples/**/decisions.md

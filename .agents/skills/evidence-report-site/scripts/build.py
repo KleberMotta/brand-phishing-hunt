@@ -28,7 +28,7 @@ E = html.escape
 
 DEFAULT_GROUPS = [
     {"id": 1, "key": "g_open", "confirmed": True, "color": "#C2410C", "tint": "#FFE9DC", "ink": "#8A2C00"},
-    {"id": 2, "key": "g_live", "confirmed": True, "color": "warn", "tint": "warn_tint", "ink": "warn_ink"},
+    {"id": 2, "key": "g_live", "confirmed": True, "live": True, "color": "warn", "tint": "warn_tint", "ink": "warn_ink"},
     {"id": 3, "key": "g_gone", "confirmed": True, "color": "accent", "tint": "accent_tint", "ink": "accent_ink"},
     {"id": 4, "key": "g_reported", "confirmed": False, "color": "accent_mid", "tint": "accent_tint", "ink": "accent_ink"},
     {"id": 5, "key": "g_suspect", "confirmed": False, "color": "#6B7689", "tint": "#EEF0F4", "ink": "#3C4453"},
@@ -41,10 +41,21 @@ FREE_HOSTING = {"vercel.app": "Vercel", "netlify.app": "Netlify", "pages.dev": "
 SERVER_HOSTING = {"vercel": "Vercel", "netlify": "Netlify", "cloudflare": "Cloudflare (proxy)", "hcdn": "Hostinger",
                   "litespeed": "", "github.com": "GitHub Pages"}
 TWO_LABEL = {"com.br", "net.br", "org.br", "app.br", "ia.br", "co.uk", "org.uk", "com.ar", "com.mx", "com.co", "com.pt",
-             "co.in", "com.au", "co.za", "com.tr", "co.id", "com.pk"}
+             "co.in", "com.au", "co.za", "com.tr", "co.id", "com.pk",
+             "br.com", "us.com", "uk.com", "eu.com", "de.com", "sa.com", "za.com"}
+STATES = ("on", "warn", "down", "off", "nc")
+SEEN_AS_IMAGE = ("browser", "capture", "third-party-image")
+REVIEWED_VIA = SEEN_AS_IMAGE + ("third-party-record", "check-only", "")
+TRIAGE_REASONS = ("official", "other-brand", "other-country", "legit-third-party", "study-or-demo", "parked",
+                  "no-site", "stale", "not-checkable", "over-cap", "duplicate", "other")
+
+
+_RUN = {}
 
 
 def die(msg):
+    if _RUN:
+        run_log(_RUN["case"], "build.py", _RUN["t0"], {}, error=msg)
     sys.exit("build: " + msg)
 
 
@@ -197,17 +208,23 @@ def registrable(host, extra, extra_suffixes=()):
     return ".".join(lab[-n:])
 
 
-def state(c, L):
-    """(state, sentence) from one raw check row."""
+def state(c, L, rd=None):
+    """(state, sentence) from one raw check row and, when there is one, the RDAP row of its domain."""
     code, perr = c["code"], c["platform_error"]
-    if "suspended" in c["ns"]:
+    rd_status, rd_ns = (rd or {}).get("status", ""), (rd or {}).get("nameservers", "")
+    if "suspended" in c["ns"] or "suspended" in rd_ns:
         return "down", L["why_dns_suspended"]
     if c["dns"] == "lookup-failed":
         return "nc", L["why_lookup_failed"]
+    held = "client hold" in rd_status or "server hold" in rd_status
     if not c["dns"]:
-        return "off", L["why_no_address"]
+        return ("down", L["why_registrar_hold"]) if held else ("off", L["why_no_address"])
     if not code.isdigit():
-        return "off", L["why_no_connection"].format(reason=code or "-")
+        return ("down", L["why_registrar_hold"]) if held else ("off", L["why_no_connection"].format(reason=code or "-"))
+    # The warning text comes from the network in front of the site. It says the
+    # page is being intercepted there, not that the site is gone.
+    if perr.startswith("phishing-warning") or re.search(r"suspected phishing", c["title"], re.I):
+        return "warn", L["why_phishing_warning"].format(code=code)
     if code in ("520", "521", "522", "523", "525", "526", "530"):
         return "off", L["why_origin_down"].format(code=code)
     if "DEPLOYMENT_DISABLED" in perr or "DEPLOYMENT_NOT_FOUND" in perr:
@@ -219,6 +236,21 @@ def state(c, L):
     if code in ("301", "302", "303", "307", "308"):
         return "on", L["why_redirect"].format(code=code, to=re.sub(r"^https?://", "", c["location"]))
     return "on", L["why_http"].format(code=code)
+
+
+def run_log(case_dir, script, t0, stats, outputs=(), error=""):
+    """One line in the case's runs.jsonl, same shape the hunt scripts write."""
+    entry = {"kind": "run", "script": script, "args": sys.argv[1:], "started_at": t0.isoformat(),
+             "ended_at": datetime.now(timezone.utc).astimezone().replace(microsecond=0).isoformat(),
+             "duration_s": round((datetime.now(timezone.utc).astimezone() - t0).total_seconds(), 1),
+             "exit": 1 if error else 0, "stats": stats, "outputs": [{"file": os.path.relpath(o, case_dir), "rows": None} for o in outputs]}
+    if error:
+        entry["error"] = error[:300]
+    try:
+        with open(os.path.join(case_dir, "runs.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
 
 
 # ---------- charts ----------
@@ -294,6 +326,7 @@ def main():
     ap.add_argument("--out")
     a = ap.parse_args()
     cdir = os.path.abspath(a.case)
+    _RUN.update(case=cdir, t0=datetime.now(timezone.utc).astimezone().replace(microsecond=0))
     case = json.load(open(os.path.join(cdir, "case.json"), encoding="utf-8"))
     meta = case.get("meta", {})
     lang = meta.get("lang", "pt-BR")
@@ -330,12 +363,25 @@ def main():
         return parse_iso(iso).astimezone(tz)
 
     CHK = {r["host"]: r for r in crows}
-    RDAP = {}
+    RDAP, RDAP_ALL = {}, {}
     p = os.path.join(raw, "rdap.tsv")
     if os.path.exists(p):
         for r in read_tsv(p)[1]:
+            RDAP_ALL[r["domain"]] = r
             if r["registered_at_utc"]:
                 RDAP[r["domain"]] = r
+    EXACT = {}
+    p = os.path.join(raw, "urlscan-exact.tsv")
+    if os.path.exists(p):
+        EXACT = {r["host"]: r for r in read_tsv(p)[1]}
+    CAPT = {}
+    p = os.path.join(raw, "capture.tsv")
+    if os.path.exists(p):
+        CAPT = {r["host"]: r for r in read_tsv(p)[1]}
+    TRIAGE = []
+    p = os.path.join(cdir, "triage.tsv")
+    if os.path.exists(p):
+        TRIAGE = read_tsv(p)[1]
     SCAN = {}
     p = os.path.join(raw, "urlscan-hosts.tsv")
     if os.path.exists(p):
@@ -389,7 +435,7 @@ def main():
     G = {}
     for g in groups:
         c, on = number_on(col(g["color"]), col(g["on"]) if g.get("on") else None)
-        G[g["id"]] = {"n": g.get("name") or L[g["key"]], "c": c, "t": col(g["tint"]), "i": col(g["ink"]), "b": on, "conf": bool(g.get("confirmed"))}
+        G[g["id"]] = {"n": g.get("name") or L[g["key"]], "c": c, "t": col(g["tint"]), "i": col(g["ink"]), "b": on, "conf": bool(g.get("confirmed")), "live": bool(g.get("live"))}
         if contrast(G[g["id"]]["i"], G[g["id"]]["t"]) < 4.5:
             die(f"group {g['id']}: its label colour does not reach 4.5 contrast on its tint")
     types = case.get("types") or {"unknown": {"name": L["type_unknown"], "desc": ""}}
@@ -420,15 +466,32 @@ def main():
         if h.get("family") and h["family"] not in fams:
             die(f"{name}: unknown family '{h['family']}'")
         c = CHK[name]
-        st, why = state(c, L)
+        fs = free_suffix(name, extra_free)
+        dom = registrable(name, extra_free, extra_suffixes)
+        st, why = state(c, L, RDAP_ALL.get(dom))
         manual = False
         if h.get("state_override"):
             st, why, manual = h["state_override"]["state"], h["state_override"]["note"], True
+            if st not in STATES:
+                die(f"{name}: state_override.state must be one of {', '.join(STATES)}")
         if G[h["group"]]["conf"] and not h.get("proof"):
             die(f"{name}: a confirmed host needs 'proof' (what shows the impersonation and where to see it)")
-        fs = free_suffix(name, extra_free)
-        dom = registrable(name, extra_free, extra_suffixes)
         rd = RDAP.get(dom)
+        # How the page was looked at. A confirmed host must have been seen as an
+        # image: in the browser, in a capture made here, or in a third-party screenshot.
+        via = h.get("reviewed_via", "browser" if h.get("opened") else "")
+        if via not in REVIEWED_VIA:
+            die(f"{name}: reviewed_via must be one of {', '.join(v or '(empty)' for v in REVIEWED_VIA)}")
+        if G[h["group"]]["conf"] and via not in SEEN_AS_IMAGE:
+            die(f"{name}: a confirmed host needs reviewed_via browser, capture or third-party-image. "
+                "A title or a record does not show what was on the page.")
+        if via == "capture" and not CAPT.get(name, {}).get("shot"):
+            die(f"{name}: reviewed_via is 'capture' but evidence/raw/capture.tsv has no screenshot for it. Run capture.py.")
+        if h.get("highlight") and str(EXACT.get(name, {}).get("public_scans", "")) != "0":
+            die(f"{name}: 'highlight' says no public capture exists, and evidence/raw/urlscan-exact.tsv does not show zero scans for it. "
+                "Run urlscan_search.py --exact over the hosts you want to highlight.")
+        if G[h["group"]].get("live") and st not in ("on", "warn"):
+            die(f"{name}: group {h['group']} is for hosts that answer, and the check says it does not. Move it to the group for hosts that no longer answer.")
         hosp, hb = h.get("hosting", ""), h.get("hosting_basis", "")
         if hosp and not hb:
             die(f"{name}: 'hosting' needs 'hosting_basis' (how it was identified)")
@@ -441,7 +504,7 @@ def main():
                     if v and k in srv:
                         hosp, hb = v, L["basis_server"].format(server=c["server"])
         d = {"h": name, "g": h["group"], "st": st, "estado": why, "manual": manual, "orig": h["origin"], "tipo": h["type"],
-             "visto": h.get("seen") or L["not_seen"], "prova": h.get("proof", ""), "aberto": bool(h.get("opened")),
+             "visto": h.get("seen") or L["not_seen"], "prova": h.get("proof", ""), "aberto": via in ("browser", "capture"), "via": via,
              "hosp": hosp, "hb": hb, "fam": h.get("family", ""), "free": bool(fs), "act": bool(h.get("list_as_active")),
              "hl": bool(h.get("highlight")), "ev": [check_link(u, f"{name}: evidence") for u in h.get("evidence", [])], "nota": h.get("note", ""),
              "chk": {"dns": "" if c["dns"] == "lookup-failed" else c["dns"], "fail": c["dns"] == "lookup-failed", "ns": c["ns"],
@@ -481,7 +544,24 @@ def main():
         x["sect"] = x["hosp"] if x["hosp"] in top3 else (L["sect_other"] if x["hosp"] else L["sect_unknown"])
 
     conf = [x for x in hosts if G[x["g"]]["conf"]]
-    active = [x for x in hosts if x["st"] == "on" and (G[x["g"]]["conf"] or x["act"])]
+    # A warned host stays in the action list: the warning is shown by a third
+    # party, and the site behind it is still up.
+    active = [x for x in hosts if x["st"] in ("on", "warn") and (G[x["g"]]["conf"] or x["act"])]
+    for x in hosts:
+        x["actv"] = x in active
+    t_out = [r for r in TRIAGE if r["decision"] == "out"]
+    undecided = [r["host"] for r in TRIAGE if r["decision"] not in ("case", "out")]
+    if undecided:
+        die(f"{len(undecided)} candidates in triage.tsv have no decision, for example {undecided[0]}. Decide them with triage.py.")
+    for r in t_out:
+        if r["reason"] not in TRIAGE_REASONS:
+            die(f"triage.tsv: {r['host']} is out with the unknown reason '{r['reason']}'")
+    missing = [r["host"] for r in TRIAGE if r["decision"] == "case" and r["host"] not in by]
+    if missing:
+        die(f"{len(missing)} candidates are marked 'case' in triage.tsv and are not in case.json, for example {missing[0]}. Run seed_case.py.")
+    case_discarded = case.get("discarded", [])
+    DESC = [{"host": x["host"], "via": x.get("via", ""), "seen": x.get("seen", ""), "why": x["why"]} for x in case_discarded] + \
+           [{"host": r["host"], "via": r["sources"], "seen": r["signal"], "why": L["reason_" + r["reason"]] + (": " + r["note"] if r["note"] else "")} for r in t_out]
     # Registration facts belong to the registrable domain. Two hosts under the
     # same domain are one registration, so everything below counts domains.
     dom_hosts = {}
@@ -503,12 +583,19 @@ def main():
            "n.on": sum(x["st"] == "on" for x in hosts), "n.active": len(active), "n.active_free": sum(x["free"] for x in active),
            "n.active_other": sum(not G[x["g"]]["conf"] for x in active), "n.registrar_known": sum(reg_all.values()),
            "n.highlight": sum(x["hl"] for x in hosts), "n.opened": sum(x["aberto"] for x in hosts),
-           "n.discarded": len(case.get("discarded", [])), "n.dated": len(dated), "n.recent": len(recent), "recent.days": window,
+           "n.warn": sum(x["st"] == "warn" for x in hosts), "n.confirmed_warn": sum(x["st"] == "warn" for x in conf),
+           "n.active_on": sum(x["st"] == "on" for x in active), "n.active_warn": sum(x["st"] == "warn" for x in active),
+           "n.discarded": len(DESC), "search.candidates_total": len(TRIAGE) or len(hosts) + len(DESC),
+           "search.triage_case": sum(r["decision"] == "case" for r in TRIAGE), "search.triage_out": len(t_out), "n.dated": len(dated), "n.recent": len(recent), "recent.days": window,
            "recent.since": fmt_day(date.fromisoformat(cut)), "n.families": len(fams), "n.family_max": max(famn.values(), default=0),
            "n.initial": sum(x["orig"] == origin_base for x in hosts), "n.new": sum(x["orig"] != origin_base for x in hosts),
            "n.new_confirmed": sum(x["orig"] != origin_base and G[x["g"]]["conf"] for x in hosts),
            "check.date": fmt_day(checked), "check.day": fmt_day(checked)[:5] if pt else checked.date().isoformat(),
            "check.time": fmt_time(checked), "check.tz": tz_label, "brand": meta.get("brand", "")}
+    for k in TRIAGE_REASONS:
+        tok[f"search.triage_out.{k}"] = sum(r["reason"] == k for r in t_out)
+    for v in REVIEWED_VIA:
+        tok[f"n.reviewed.{v or 'none'}"] = sum(x["via"] == v for x in hosts)
     for g in G:
         tok[f"n.group.{g}"] = sum(x["g"] == g for x in hosts)
         tok[f"n.on.group.{g}"] = sum(x["g"] == g and x["st"] == "on" for x in hosts)
@@ -546,6 +633,7 @@ def main():
     if os.path.exists(p):
         s = json.load(open(p, encoding="utf-8"))
         tok.update({"search.crt_patterns": s["patterns"], "search.crt_answered": s["answered"], "search.crt_names": s["names"],
+                    "search.crt_names_in_window": s.get("names_in_window", s["names"]),
                     "search.crt_newest": fmt_day(local(s["newest_certificate_utc"])) if s.get("newest_certificate_utc") else L["no_data"]})
     p = os.path.join(raw, "urlscan-queries.json")
     queries = json.load(open(p, encoding="utf-8"))["queries"] if os.path.exists(p) else []
@@ -631,7 +719,8 @@ def main():
         if f.get("new"):
             out = [x for x in out if x["orig"] != origin_base]
         return out
-    stn = {"on": L["st_on"], "down": L["st_down"], "off": L["st_off"], "nc": L["st_nc"]}
+    stn = {"on": L["st_on"], "warn": L["st_warn"], "down": L["st_down"], "off": L["st_off"], "nc": L["st_nc"]}
+    vian = {v: L["via_" + (v or "none").replace("-", "_")] for v in REVIEWED_VIA}
 
     def code_txt(c):
         return L["no_request"] if not c["dns"] else c["code"]
@@ -663,7 +752,14 @@ def main():
         if kind == "queries":
             return {"cols": L["cols_queries"], "rows": [[q["label"], q["query"], q["returned"], q["total"]] for q in queries]}
         if kind == "discarded":
-            return {"cols": L["cols_discarded"], "rows": [[x["host"], x.get("via", ""), x.get("seen", ""), x["why"]] for x in case.get("discarded", [])]}
+            return {"cols": L["cols_discarded"], "rows": [[x["host"], x["via"], x["seen"], x["why"]] for x in DESC]}
+        if kind == "triage":
+            return {"cols": L["cols_triage"], "rows": [[L["triage_in_case"], tok["search.triage_case"]]] +
+                    [[L["reason_" + k], tok[f"search.triage_out.{k}"]] for k in TRIAGE_REASONS if tok[f"search.triage_out.{k}"]]}
+        if kind == "noscan":
+            return {"cols": L["cols_noscan"], "rows": [[x["h"], EXACT.get(x["h"], {}).get("public_scans", L["no_data"]), stn[x["st"]], x["visto"]] for x in lst]}
+        if kind == "reviewed":
+            return {"cols": L["cols_reviewed"], "rows": [[x["h"], f'{x["g"]}. {G[x["g"]]["n"]}', vian[x["via"]], x["prova"]] for x in lst]}
         die(f"unknown auto table '{kind}'")
 
     how_check = {"h": L["ev_how_check_h"], "p": [sub(L["ev_how_check_p"])], "cmd": L["ev_how_check_cmd"]}
@@ -684,7 +780,9 @@ def main():
         "types": {"t": L["ev_types_t"], "items": [{"h": L["ev_types_h1"], "p": [L["ev_types_p1"]]}, {"h": L["ev_types_h2"], "table": auto("types", {"confirmed": True})}]},
         "families": {"t": L["ev_fam_t"], "items": [{"h": L["ev_fam_h1"], "p": [L["ev_fam_p1"]]}, {"h": L["ev_fam_h2"], "table": auto("families", {})}]},
         "discarded": {"t": sub(L["ev_disc_t"]), "items": [{"h": L["ev_disc_h1"], "table": auto("discarded", {})}]},
-        "opened": {"t": sub(L["ev_opened_t"]), "items": [{"h": x["h"], "p": [x["visto"]], "shots": x["shots"]} for x in hosts if x["aberto"]] or [{"p": [L["no_data"]]}]},
+        "opened": {"t": sub(L["ev_opened_t"]), "items": [{"h": x["h"], "p": [x["visto"]], "shots": x["shots"]} for x in hosts if x["aberto"]] or [{"h": L["ev_opened_none_h"], "p": [L["ev_opened_none_p"]]}]},
+        "triage": {"t": sub(L["ev_triage_t"]), "items": [{"h": L["ev_triage_h1"], "p": [L["ev_triage_p1"]], "table": auto("triage", {})}]},
+        "reviewed": {"t": sub(L["ev_reviewed_t"]), "items": [{"h": L["ev_reviewed_h1"], "p": [L["ev_reviewed_p1"]], "table": auto("reviewed", {"confirmed": True})}]},
     }
     for key, ev in authored.get("evidence", {}).items():
         items = []
@@ -783,6 +881,7 @@ def main():
 <dl id="lg-rings"><dt>{E(L["lg_ring"])}</dt></dl>
 <dl><dt>{E(sub(L["lg_height"]))}</dt>
 <dd><span class="bar" style="height:26px;background:var(--warn)"></span>{E(L["st_on"])}</dd>
+<dd><span class="bar" style="height:20px;background:var(--accent)"></span>{E(L["st_warn"])}</dd>
 <dd><span class="bar" style="height:14px;background:var(--ok)"></span>{E(L["st_down"])}</dd>
 <dd><span class="bar" style="height:5px"></span>{E(L["lg_off"])}</dd></dl>
 <dl id="lg-sect"><dt>{E(sub(L["lg_sector"]))}</dt></dl>
@@ -895,7 +994,7 @@ def main():
     cfg = {"groups": G, "origins": origins, "originBase": origin_base, "types": {k: {"n": v["name"], "d": v.get("desc", "")} for k, v in types.items()},
            "typeOrder": [k for k in types if tok[f"n.type.{k}"]], "families": {k: {"n": v["name"], "d": v.get("desc", "")} for k, v in fams.items()},
            "sectors": sectors, "hostsId": hosts_id, "labels": {k: sub(v) for k, v in L.items() if k.startswith("js_") and isinstance(v, str)},
-           "st": stn, "theme": {k: T[k] for k in ("accent", "accent_soft", "accent_tint", "warn", "warn_tint", "rule2", "ink2")}}
+           "st": stn, "via": vian, "theme": {k: T[k] for k in ("accent", "accent_soft", "accent_tint", "warn", "warn_tint", "rule2", "ink2")}}
     used_ev = {k: EVD[k] for k in sorted(used)}
     root = ":root{" + "".join(f"--{k.replace('_', '-')}:{T[k]};" for k in (
         "accent", "accent_ink", "accent_tint", "accent_soft", "warn", "warn_ink", "warn_tint", "ok", "ok_ink", "ok_tint", "bg", "card", "ink", "ink2", "rule", "rule2")) + \
@@ -914,7 +1013,7 @@ def main():
     subs = {"LANG": E(lang), "PAGE_TITLE": E(meta.get("page_title") or re.sub(r"<[^>]+>", "", meta["title"])), "FONT": font, "THEME": root,
             "LOGO": logo, "NAV_TITLE": E(meta.get("nav_title", meta.get("brand", ""))), "NAV_SUB": E(meta.get("nav_sub", "")), "NAV": nav,
             "MAIN": hero + main_html, "FOOTER": meta.get("footer") or E(sub(L["footer"])),
-            "DATA": js(hosts), "CFG": js(cfg), "EVD": js(used_ev), "DESC": js(case.get("discarded", []))}
+            "DATA": js(hosts), "CFG": js(cfg), "EVD": js(used_ev), "DESC": js(DESC)}
 
     def fill(m):
         k = m.group(1)
@@ -938,6 +1037,21 @@ def main():
         for x in hosts:
             w.writerow([x["h"], f'{x["g"]}. {G[x["g"]]["n"]}', origins[x["orig"]], stn[x["st"]], x["estado"], x["visto"], types[x["tipo"]]["name"], x["hosp"], x["hb"],
                         x["reg"], x["rd"]["t"] if x["rd"] else "", x["dlabel"], x["fonte"], " ".join(x["ev"])])
+    # Things the data allows and an analyst should look at again before trusting the page.
+    warnings = []
+    for x in hosts:
+        if G[x["g"]]["live"] and x["scan"] and x["scan"]["title"] and x["chk"]["tt"] and x["st"] == "on":
+            if x["scan"]["title"].strip().lower() != html.unescape(x["chk"]["tt"]).strip().lower():
+                warnings.append(f'{x["h"]}: the capture title and the title answered now differ ("{x["scan"]["title"][:50]}" and "{x["chk"]["tt"][:50]}"). '
+                                "If the page changed, the host no longer belongs with the ones that still show the scam.")
+        if G[x["g"]]["conf"] and not G[x["g"]]["live"] and x["g"] != 1 and x["st"] == "on":
+            warnings.append(f'{x["h"]}: it is in the group of hosts that no longer answer, and the check says it answers.')
+    for w in warnings:
+        print("review: " + w)
+    run_log(cdir, "build.py", _RUN["t0"], {"hosts": len(hosts), "confirmed": len(conf), "confirmed_on": tok["n.confirmed_on"],
+                                             "confirmed_warn": tok["n.confirmed_warn"], "evidence_windows": len(used_ev),
+                                             "candidates": tok["search.candidates_total"], "out": len(DESC), "warnings": len(warnings)},
+            outputs=[out, os.path.join(os.path.dirname(out), "hosts.csv")])
     print(f"{out}: {len(hosts)} hosts, {len(conf)} confirmed, {tok['n.confirmed_on']} confirmed answering, {len(used_ev)} evidence windows, {os.path.getsize(out) // 1024} KB")
 
 
