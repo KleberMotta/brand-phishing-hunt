@@ -1,4 +1,5 @@
 """Shared helpers for the hunt scripts. Standard library only."""
+import hashlib
 import json
 import os
 import re
@@ -21,14 +22,21 @@ FREE_HOSTING = [
     "onrender.com", "lovable.app", "fly.dev", "github.io", "surge.sh",
     "workers.dev", "glitch.me", "replit.app", "herokuapp.com",
 ]
-# Two-label public suffixes that matter for finding the registrable domain.
+# Two-label suffixes under which anyone registers a name: country-code second
+# levels and the private ones sold like a TLD (br.com and its siblings).
 # brand.json can add more ("extra_public_suffixes"), and more free-hosting
 # suffixes ("free_hosting"). Scripts that take --brand pass both on.
 TWO_LABEL_SUFFIXES = {
     "com.br", "net.br", "org.br", "app.br", "ia.br", "co.uk", "org.uk",
     "com.ar", "com.mx", "com.co", "com.pt", "co.in", "com.au", "co.za",
     "com.tr", "co.id", "com.pk",
+    "br.com", "us.com", "uk.com", "eu.com", "de.com", "sa.com", "za.com",
 }
+
+# Why a candidate stays out of a case. The keys are fixed so the report can
+# count them. Free text goes in the note column of triage.tsv.
+TRIAGE_REASONS = ("official", "other-brand", "other-country", "legit-third-party", "study-or-demo", "parked",
+                  "no-site", "stale", "not-checkable", "over-cap", "duplicate", "other")
 
 
 def load_brand(path):
@@ -145,3 +153,85 @@ def read_tsv(path):
                 cells = line.split("\t")
                 rows.append(dict(zip(header, cells + [""] * (len(header) - len(cells)))))
     return meta, rows
+
+
+# ---------- run log ----------
+# Every script appends one line to runs.jsonl in the case folder when it
+# ends. The file answers, later, what ran, in what order, with which brand
+# configuration, what each run wrote and whether the network was there.
+# It only sees these scripts. Commands typed by hand or helper scripts kept
+# elsewhere leave no line here.
+
+def case_dir_of(*paths):
+    """The case folder a path belongs to: the folder that holds evidence/raw."""
+    for p in paths:
+        if not p:
+            continue
+        parts = os.path.abspath(p).split(os.sep)
+        for i in range(len(parts) - 1, 0, -1):
+            if parts[i - 1] == "evidence" and parts[i] == "raw":
+                return os.sep.join(parts[:i - 1])
+        if os.path.isdir(os.path.join(p, "evidence")) or os.path.isfile(os.path.join(p, "case.json")):
+            return os.path.abspath(p)
+    return ""
+
+
+def file_sha(path):
+    try:
+        return hashlib.sha256(open(path, "rb").read()).hexdigest()[:12]
+    except OSError:
+        return ""
+
+
+def count_rows(path):
+    """Data rows of a TSV or lines of a text file, without comments and header."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = [l for l in f if l.strip() and not l.startswith("#")]
+    except OSError:
+        return None
+    return max(0, len(lines) - 1) if path.endswith(".tsv") else len(lines)
+
+
+class RunLog:
+    """with RunLog("probe.py", case, brand=path) as log: ... log.stats(k=v); log.wrote(path)"""
+
+    def __init__(self, script, case_dir, brand=None):
+        self.script, self.case_dir, self.brand = script, case_dir, brand
+        self.entry = {"kind": "run", "script": script, "args": sys.argv[1:], "started_at": now_local(), "stats": {}, "outputs": []}
+        self.t0 = time.time()
+
+    def stats(self, **kw):
+        self.entry["stats"].update(kw)
+
+    def wrote(self, *paths):
+        for p in paths:
+            self.entry["outputs"].append({"file": os.path.relpath(p, self.case_dir) if self.case_dir else p, "rows": count_rows(p)})
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, etype, exc, tb):
+        code = 0 if etype is None else (exc.code if isinstance(exc, SystemExit) and isinstance(exc.code, int) else 1)
+        self.entry.update(ended_at=now_local(), duration_s=round(time.time() - self.t0, 1), exit=code)
+        if isinstance(exc, SystemExit) and isinstance(exc.code, str):
+            self.entry["error"] = exc.code[:300]
+        if self.brand:
+            self.entry["brand_sha"] = file_sha(self.brand)
+        append_log(self.case_dir, self.entry)
+        return False
+
+
+def append_log(case_dir, entry):
+    if not case_dir:
+        print("note: no case folder found for this run, so it is not in any runs.jsonl", file=sys.stderr)
+        return
+    os.makedirs(case_dir, exist_ok=True)
+    with open(os.path.join(case_dir, "runs.jsonl"), "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def no_network(what):
+    """Stop with a clear message when every call of a run failed to leave the machine."""
+    sys.exit(f"{what}: every request failed before reaching the network. "
+             "If you are in a sandbox without network access, run the command again with network access. Nothing was written.")
